@@ -2,7 +2,7 @@
  * Service worker V1: cache-first dla assetów statycznych, offline-capable shell.
  * Dane użytkownika NIE przechodzą przez cache (żyją w IndexedDB, patrz datastore.js).
  */
-const CACHE_NAME = "control-balance-v26";
+const CACHE_NAME = "control-balance-v27";
 const ASSETS = [
   "./",
   "./index.html",
@@ -27,6 +27,9 @@ const ASSETS = [
   "./src/bodyMetrics.js",
   "./src/diet.js",
   "./src/budget.js",
+  "./src/views/dietView.js",
+  "./src/views/budgetView.js",
+  "./src/data/nutritionSeed.js",
   "./src/modules/index.js",
   "./src/modules/sleep.js",
   "./src/modules/work.js",

@@ -4,11 +4,11 @@
 # Service Worker nie działa z file://, patrz ARCHITECTURE_MANIFEST.md) i
 # otwiera ją w domyślnej przeglądarce.
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PORT=8000
+PORT=8731
 
 cd "$DIR/app" || exit 1
 
-# Jeśli port 8000 jest już zajęty (serwer z poprzedniego uruchomienia wciąż
+# Jeśli port 8731 jest już zajęty (serwer z poprzedniego uruchomienia wciąż
 # działa), ta komenda po prostu zawiedzie po chwili i nic złego się nie
 # stanie — otworzymy przeglądarkę na już działający serwer.
 (python3 -m http.server "$PORT" >/tmp/controlbalance-server.log 2>&1 &)
