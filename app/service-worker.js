@@ -2,7 +2,7 @@
  * Service worker V1: cache-first dla assetów statycznych, offline-capable shell.
  * Dane użytkownika NIE przechodzą przez cache (żyją w IndexedDB, patrz datastore.js).
  */
-const CACHE_NAME = "control-balance-v27";
+const CACHE_NAME = "control-balance-v28";
 const ASSETS = [
   "./",
   "./index.html",
@@ -104,6 +104,9 @@ self.addEventListener("notificationclick", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  // CDN Trystero i inne zewnętrzne skrypty — zawsze sieć, bez cache'owania.
+  if (url.origin !== self.location.origin) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
