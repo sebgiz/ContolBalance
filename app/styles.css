@@ -1,0 +1,1144 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #F6F4EF;
+  --surface: #FFFFFF;
+  --ink: #1C2033;
+  /* 2026-10-22: przyciemnione z #6B6F8A (kontrast 4.48:1 — PONIŻEJ progu
+     WCAG AA 4.5:1 dla zwykłego tekstu, zmierzone). #5E6179 → 5.52:1,
+     ten sam odcień niebiesko-fioletowy. Patrz RESEARCH_NOTES.md §13. */
+  --muted: #5E6179;
+  --dusk: #4A5578;
+  --dawn: #E8935C;
+  --calm: #6B9080;
+  --alert: #C1554A;
+  --track: #E7E3D8;
+  --border: #E2DED3;
+  --radius: 14px;
+
+  /* ---- System typograficzny (2026-10-22, RESEARCH_NOTES §13) ----
+     Nazwane role zamiast ~19 dowolnych rozmiarów px rozrzuconych po
+     pliku — wzorem oficjalnej, nazwanej skali Apple HIG (Large Title/
+     Title/Body/Caption...). Każda rola = font-size + line-height,
+     używana WSZĘDZIE zamiast lokalnej wartości per-selektor. Interlinia
+     ~1.15-1.4× (nie 1.5× domyślnie — to WCAG 1.4.12 "odporność na
+     zmianę przez użytkownika", nie nakaz wartości domyślnej). */
+  --text-display: 28px;  --text-display-lh: 1.15; /* wielkie liczby/nagłówek appki */
+  --text-title: 19px;    --text-title-lh: 1.25;   /* tytuły sekcji/kart */
+  --text-body: 15px;     --text-body-lh: 1.4;     /* domyślny tekst, listy, przyciski */
+  --text-callout: 13.5px;--text-callout-lh: 1.3;   /* etykiety, drugorzędny nacisk */
+  --text-caption: 12.5px;--text-caption-lh: 1.35;  /* .meta — czasy, opisy pomocnicze */
+  --text-micro: 11px;    --text-micro-lh: 1.25;    /* najmniejsze dopuszczalne — odznaki, eyebrow */
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  /* Cyfry o stałej szerokości wszędzie — czasy/czasy trwania/statystyki
+     nie "skaczą" przy zmianie wartości (Inter wspiera tnum natywnie).
+     RESEARCH_NOTES §13. */
+  font-variant-numeric: tabular-nums;
+}
+
+body {
+  min-height: 100vh;
+  padding-bottom: 84px; /* miejsce na dolną nawigację */
+}
+
+h1, h2, h3 { font-family: 'Fraunces', serif; font-weight: 600; margin: 0; }
+
+.app-header {
+  /* Lewy padding poszerzony o miejsce na #btn-profile-avatar (§23) — offset
+     "left" elementu absolute liczy się od krawędzi paddingu, więc to jest
+     jedyna zmiana potrzebna, żeby data/h1 nie wchodziły na ikonę. */
+  padding: 28px 20px 8px 68px;
+  position: relative;
+}
+
+.hamburger-btn {
+  position: absolute;
+  top: 24px;
+  right: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Ikona Profilu w nagłówku (RESEARCH_NOTES §23) — zamierzone zwierciadlane
+   odbicie hamburgera: tak samo stała pozycja, przeciwny róg. To jest
+   "realny, odrębny kontener" z feedbacku właściciela — Profil ma własne,
+   zawsze widoczne miejsce na KAŻDYM ekranie, niezależne od tego, co akurat
+   pokazuje Dock czy co kryje się w szufladzie. Krągły kształt i --dusk to
+   te samo co .profile-avatar na samym ekranie Profilu (§22) — ta sama
+   tożsamość wizualna, tylko mniejsza, żeby nie konkurowała z h1. */
+.profile-avatar-btn {
+  position: absolute;
+  top: 24px;
+  left: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--dusk);
+  border: none;
+  color: #fff;
+  font-family: 'Fraunces', serif;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.nav-drawer-card {
+  max-width: 320px;
+  /* G8 (profile): szuflada rośnie (Moduły/Dane sekcje) - bez tego treść
+     wychodziła poza viewport bez możliwości przewinięcia (znalezione przy
+     regresji smoke_g15.py). */
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.nav-drawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nav-drawer-list button {
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: var(--text-body);
+  line-height: var(--text-body-lh);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.nav-drawer-list button:hover {
+  background: var(--bg);
+}
+
+.theme-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-callout);
+  line-height: var(--text-callout-lh);
+  color: var(--muted);
+}
+
+.theme-switch-row select {
+  font-family: 'Inter', sans-serif;
+  font-size: var(--text-callout);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.app-header .date {
+  font-size: var(--text-body);
+  line-height: var(--text-body-lh);
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.app-header h1 {
+  font-size: var(--text-display);
+  line-height: var(--text-display-lh);
+  display: inline-block;
+}
+
+.mode-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.mode-badge {
+  font-size: var(--text-callout);
+  line-height: var(--text-callout-lh);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-weight: 500;
+}
+
+.mode-select {
+  font-size: var(--text-callout);
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.escalation-banner[hidden] {
+  display: none;
+}
+
+.escalation-banner {
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+  margin: 0 20px 16px;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--dawn);
+  color: white;
+  font-size: var(--text-body);
+  line-height: var(--text-body-lh);
+  animation: pulse-banner 2.2s ease-in-out infinite;
+}
+
+.escalation-banner.firm {
+  background: var(--alert);
+  animation-duration: 1s;
+}
+
+.escalation-banner button {
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.4);
+  color: white;
+  padding: 8px 14px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.banner-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+@keyframes pulse-banner {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.82; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .escalation-banner { animation: none; }
+}
+
+main {
+  padding: 0 20px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+section.view { display: none; }
+section.view.active { display: block; }
+
+.timeline-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 14px 10px;
+  margin: 12px 0 20px;
+}
+
+.now-next {
+  margin-top: 10px;
+}
+
+/* "Teraz / Dalej" — 3 równorzędne kontenery w jednym rzędzie (Teraz + 2
+   kolejne), 2026-10-22: właściciel zrezygnował z przełącznika "Pokaż
+   więcej/mniej" na rzecz stałej, rozłożonej na całą szerokość siatki
+   (CSS grid 1fr×3 — NIE upakowane do lewej jak poprzedni scrollowany
+   rząd kart). Każdy slot ma tę samą formę; "Teraz" wyróżnia się tylko
+   cienkim akcentem u góry, nie rozmiarem — hierarchia przez kolor, nie
+   przez dominację jednego elementu nad resztą. Patrz ARCHITECTURE
+   MANIFEST §7s. */
+.nownext-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 2px;
+}
+
+.nownext-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 6px 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-align: center;
+  overflow: hidden;
+}
+
+.nownext-slot--now {
+  border-top: 3px solid var(--dawn);
+  padding-top: 10px;
+}
+
+.nownext-slot-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.nownext-slot-eyebrow {
+  font-size: var(--text-micro);
+  line-height: var(--text-micro-lh);
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  min-height: 1em;
+}
+
+.nownext-slot-label {
+  font-size: var(--text-callout);
+  line-height: var(--text-callout-lh);
+  color: var(--ink);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Pusty slot (brak zaplanowanego bloku na tej pozycji) — spójny,
+   wyraźnie przygaszony wygląd zamiast zniknięcia elementu: szare tło,
+   przerywana ramka, miękka "plama" światła za ikoną. */
+.nownext-slot--empty {
+  background: var(--track);
+  border: 1px dashed var(--border);
+}
+
+.nownext-slot--empty::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 28%, rgba(107, 111, 138, 0.14), transparent 68%);
+  pointer-events: none;
+}
+
+.nownext-slot--empty .nownext-slot-icon {
+  position: relative;
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.nownext-slot--empty .nownext-slot-label {
+  position: relative;
+  color: var(--muted);
+  font-style: italic;
+  font-size: var(--text-caption);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+.ghost-small {
+  background: none;
+  border: none;
+  color: var(--dusk);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-lh);
+  padding: 4px 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* G7 (Dieta): etykieta pola poza kontekstem .advanced-options/.who5-question
+   (profil diety, tagi przepisu) — ten sam styl, wspólny top-level selektor. */
+.field-label {
+  display: block;
+  font-size: var(--text-callout);
+  color: var(--ink);
+  margin: 10px 0 6px;
+}
+
+/* G7 (Dieta): pile wielokrotnego wyboru o zmiennej szerokości (tagi smakowe,
+   sklepy) — odrębne od .weekday-pill (stały okrąg 38px, 1 znak), bo treść
+   tu to słowa o różnej długości ("wegetariańskie", "Biedronka"). */
+.tag-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* Ekran "Sklep" (§20/§7zf, 2026-11-15) — karty modułów pogrupowane wg
+   pola `container` z manifestu. Zastąpiło wcześniejsze pigułki w
+   drawerze (§7z/§7ze, 2026-11-15, krótko żyjące — ten sam dzień) po
+   decyzji właściciela o stałym ekranie w nawigacji (RESEARCH_NOTES §20). */
+.store-group-label {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-lh);
+  color: var(--muted);
+  margin: 14px 0 6px;
+}
+
+.store-group-label:first-child {
+  margin-top: 0;
+}
+
+.store-card {
+  align-items: center;
+  gap: 12px;
+}
+
+.store-card .store-card-text {
+  min-width: 0;
+}
+
+.store-card .store-card-desc {
+  margin-top: 2px;
+}
+
+.tag-pill {
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-lh);
+  padding: 7px 14px;
+  cursor: pointer;
+}
+
+.tag-pill[aria-pressed="true"] {
+  background: var(--dusk);
+  color: #fff;
+  border-color: var(--dusk);
+}
+
+/* Ekran "Profil" (§22, 2026-11-15) — hero tożsamości (awatar + nazwa) na
+   górze ekranu, oddzielony od karty "Dane biometryczne" poniżej. Wzorem
+   wzorców hub-profilu (inicjał w kole miejsce zdjęcia — appka nie ma
+   uploadu zdjęć, zero scope creep) — identyfikacja PRZED formularzem,
+   nie formularz zamiast identyfikacji. */
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 20px;
+}
+
+.profile-avatar {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--dusk);
+  color: #fff;
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-header-name {
+  font-family: 'Fraunces', serif;
+  font-size: var(--text-display);
+  line-height: var(--text-display-lh);
+}
+
+.profile-header-sub {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-lh);
+}
+
+.weekday-pill-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.weekday-pills {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex: 1;
+}
+
+.weekday-pill {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--text-callout);
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+}
+
+.weekday-pill[aria-pressed="true"] {
+  background: var(--dusk);
+  color: #fff;
+  border-color: var(--dusk);
+}
+
+.color-swatch-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 14px;
+}
+
+.color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+}
+
+.color-swatch[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+
+.color-swatch.color-swatch-default {
+  background: var(--surface);
+  border: 2px dashed var(--border);
+}
+
+.color-swatch.color-swatch-default[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--ink);
+}
+
+#sched-form-card {
+  border-radius: var(--radius);
+  padding: 2px;
+  transition: background 0.15s ease;
+}
+
+#sched-form-card.sched-form-editing {
+  background: var(--track);
+  padding: 12px;
+  margin: -12px -12px 0;
+}
+
+.sched-edit-banner {
+  background: var(--dawn);
+  color: white;
+  font-size: var(--text-callout);
+  line-height: var(--text-callout-lh);
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.sched-edit-banner[hidden] { display: none; }
+
+.advanced-options {
+  margin: 4px 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.advanced-options summary {
+  cursor: pointer;
+  font-size: var(--text-callout);
+  color: var(--dusk);
+}
+
+.advanced-options[open] summary {
+  margin-bottom: 10px;
+}
+
+.advanced-options .field-label {
+  display: block;
+  font-size: var(--text-callout);
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.advanced-options select {
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+  font-size: var(--text-body);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Podpis wyjaśniający wewnątrz "Opcje zaawansowane" — ta sekcja jest już
+   domyślnie zwinięta (<details>), więc zwykły, zawsze-widoczny tekst jest
+   tu OK (nie zaśmieca głównego formularza). */
+.advanced-options .field-caption {
+  font-size: var(--text-caption);
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+/* Ikonka ⓘ "na żądanie" — zastępuje zawsze-widoczny .field-caption w
+   głównym formularzu Planu (feedback właściciela 2026-10-21: "opisy
+   tłumaczące powinny być ukryte, rozwijać się dla zainteresowanych,
+   później to przeszkadza" — czyli odwrotnie niż wcześniejszy standard z
+   G14/RESEARCH_NOTES §9.3: podpis dostępny, nie narzucony). Klik otwiera
+   .info-popover wstawiany dynamicznie przez app.js. */
+.info-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--muted);
+  color: var(--muted);
+  background: transparent;
+  font-size: var(--text-caption);
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+}
+.info-dot:hover,
+.info-dot:focus-visible,
+.info-dot.open {
+  background: var(--track);
+  color: var(--ink);
+}
+
+.info-popover {
+  position: fixed;
+  z-index: 60;
+  max-width: 260px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: var(--text-caption);
+  line-height: 1.4;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+
+/* WHO-5 (G4b) — jedno pytanie na wiersz, etykieta + select. */
+.who5-question {
+  margin-bottom: 12px;
+}
+.who5-question .field-label {
+  display: block;
+  font-size: var(--text-callout);
+  color: var(--ink);
+  margin-bottom: 4px;
+  line-height: 1.35;
+}
+.who5-question select {
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+  font-size: var(--text-body);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.who5-trend-dot {
+  display: inline-block;
+  padding: 2px 6px;
+  margin-right: 4px;
+  border-radius: 6px;
+  background: var(--track);
+  font-size: var(--text-micro);
+}
+
+.time-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-callout);
+  color: var(--muted);
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.stat-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 12px;
+}
+
+.stat-tile .value {
+  font-family: 'Fraunces', serif;
+  font-size: var(--text-display);
+  line-height: 1.1;
+}
+
+#balance-hero {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 420px) {
+  #balance-hero { grid-template-columns: repeat(2, 1fr); }
+}
+
+.stat-tile .sub {
+  font-size: var(--text-micro);
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+details.quick-actions {
+  margin: 4px 0 20px;
+}
+
+details.quick-actions summary {
+  cursor: pointer;
+  font-size: var(--text-body);
+  color: var(--dusk);
+  padding: 8px 0;
+}
+
+details.quick-actions[open] summary {
+  margin-bottom: 6px;
+}
+
+.stat-tile .label {
+  font-size: var(--text-caption);
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.action-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+button {
+  font-family: 'Inter', sans-serif;
+  font-size: var(--text-body);
+  line-height: var(--text-body-lh);
+  font-weight: 500;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 11px 16px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.08s ease;
+}
+
+button:active { transform: scale(0.97); }
+
+button.primary {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+button.accent {
+  background: var(--dawn);
+  color: white;
+  border-color: var(--dawn);
+}
+
+button.danger-ghost {
+  background: transparent;
+  border: none;
+  color: var(--alert);
+  padding: 4px 8px;
+  font-size: var(--text-callout);
+}
+
+button.running {
+  background: var(--alert);
+  color: white;
+  border-color: var(--alert);
+}
+
+.block-title {
+  font-family: 'Fraunces', serif;
+  font-size: var(--text-title);
+  line-height: var(--text-title-lh);
+  margin: 24px 0 10px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: var(--text-body);
+  line-height: var(--text-body-lh);
+}
+
+.list-item.done { opacity: 0.5; text-decoration: line-through; }
+
+/* .meta top-level (G15) — status trwałego zapisu w drawer, poza kontekstem
+   .list-item/.chat-thread-item; sam wygląd, szerszy selektor. */
+.meta { color: var(--muted); font-size: var(--text-caption); line-height: var(--text-caption-lh); }
+.list-item .meta { margin-top: 2px; }
+
+.color-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
+.empty-hint {
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: var(--text-body-lh);
+  padding: 18px 2px;
+}
+
+.inline-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.inline-form input, .inline-form select {
+  font-family: 'Inter', sans-serif;
+  font-size: var(--text-body);
+  line-height: var(--text-body-lh);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  color: var(--ink);
+  flex: 1;
+  min-width: 90px;
+}
+
+nav.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+}
+
+nav.bottom-nav button {
+  background: none;
+  border: none;
+  flex: 1;
+  font-size: var(--text-caption);
+  color: var(--muted);
+  padding: 6px 2px;
+}
+
+nav.bottom-nav button.active {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.week-bar-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 120px;
+  margin: 10px 0 20px;
+}
+
+.week-bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.week-bar {
+  width: 100%;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--dusk);
+}
+
+.week-bar-label {
+  font-size: var(--text-micro);
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* Pierścienie bilansu tygodniowego — "gadżet" wizualny, animowane
+   wypełnienie (wzorem Apple Health / Xiaomi Zepp — koncentryczny ring per
+   moduł), feedback właściciela 2026-10-21, §7n. */
+.ring-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0 18px;
+}
+
+.ring-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 0;
+  min-width: 56px;
+}
+
+.ring-item svg {
+  width: 52px;
+  height: 52px;
+}
+
+.ring-track {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 6;
+}
+
+.ring-fill {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dashoffset 0.8s ease;
+}
+
+.ring-icon {
+  font-size: 15px;
+  margin-top: -36px;
+}
+
+.ring-label {
+  font-size: var(--text-micro);
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* Porównanie tydzień vs miesiąc — dwa poziome paski na metrykę. */
+.cmp-row {
+  margin-bottom: 14px;
+}
+
+.cmp-row-label {
+  font-size: var(--text-caption);
+  color: var(--ink);
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.cmp-bar-track {
+  background: var(--track);
+  border-radius: 6px;
+  height: 10px;
+  margin-bottom: 4px;
+  overflow: hidden;
+}
+
+.cmp-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.8s ease;
+}
+
+.cmp-bar-fill.cmp-week { background: var(--dusk); }
+.cmp-bar-fill.cmp-month { background: var(--muted); }
+
+.cmp-legend {
+  font-size: var(--text-micro);
+  color: var(--muted);
+  display: flex;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.risk-note {
+  font-size: var(--text-callout);
+  line-height: var(--text-callout-lh);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #FBEDE6;
+  color: var(--alert);
+  margin-bottom: 16px;
+}
+
+/* ---- Czat (G9) ---- */
+.chat-thread-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.chat-thread-item .meta { color: var(--muted); font-size: var(--text-callout); }
+
+.chat-conv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 28px 0 14px;
+}
+
+#chat-message-list {
+  min-height: 240px;
+  max-height: 50vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 2px;
+}
+
+.chat-bubble {
+  max-width: 78%;
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-size: var(--text-body);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.chat-bubble.me {
+  align-self: flex-end;
+  background: var(--dusk);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-bubble.peer {
+  align-self: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+.chat-bubble .time {
+  display: block;
+  font-size: var(--text-micro);
+  opacity: 0.65;
+  margin-top: 3px;
+}
+
+.consent-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 32, 51, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 100;
+}
+
+.consent-overlay[hidden] { display: none; }
+
+.consent-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 420px;
+  width: 100%;
+}
+
+.consent-card h2 { margin-bottom: 14px; }
+
+.consent-card ul {
+  margin: 0 0 18px;
+  padding-left: 20px;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.consent-card li { margin-bottom: 10px; }
+
+.consent-card button { width: 100%; }
+
+/* Ciemny motyw: domyślnie wg systemu (@media), ale nadpisywalny przez
+   atrybut data-theme na <html> (przełącznik w menu — patrz app.js) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15161F;
+    --surface: #1E2030;
+    --ink: #EDEBE3;
+    --muted: #8D91AD;
+    --track: #2A2C3E;
+    --border: #2E3046;
+  }
+  :root:not([data-theme="light"]) .risk-note { background: #2E1E1C; }
+}
+
+:root[data-theme="dark"] {
+  --bg: #15161F;
+  --surface: #1E2030;
+  --ink: #EDEBE3;
+  --muted: #8D91AD;
+  --track: #2A2C3E;
+  --border: #2E3046;
+}
+:root[data-theme="dark"] .risk-note { background: #2E1E1C; }

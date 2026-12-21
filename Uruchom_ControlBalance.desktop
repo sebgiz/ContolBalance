@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ControlBalance
+Comment=Uruchom appke ControlBalance lokalnie (serwer + przegladarka)
+Exec=bash /home/sebgiz/Dokumenty/ContolBalance/start_app.sh
+Icon=utilities-terminal
+Terminal=false
+Categories=Utility;
