@@ -25,7 +25,7 @@
  */
 import { DataStore, genId } from "./datastore.js";
 
-const TRYSTERO_URL = "https://cdn.jsdelivr.net/npm/trystero@0.26.0/dist/nostr.mjs";
+const TRYSTERO_URL = "https://cdn.jsdelivr.net/npm/@trystero-p2p/nostr@0.26.0/+esm";
 const APP_ID = "control-balance-chat-v1";
 const CONSENT_KEY = "chatConsentAccepted";
 
