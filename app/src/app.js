@@ -88,6 +88,11 @@ import {
   generateMealPlan,
 } from "./diet.js";
 import { NUTRITION_SEED, findNutritionItem } from "./data/nutritionSeed.js";
+import { init as initDietView, render as renderDietView } from "./views/dietView.js";
+import { init as initBudgetView, render as renderBudgetView } from "./views/budgetView.js";
+
+initDietView();
+initBudgetView();
 
 const dateEl = document.getElementById("header-date");
 dateEl.textContent = new Date().toLocaleDateString("pl-PL", {
@@ -111,8 +116,8 @@ function switchToView(viewId) {
   if (viewId === "view-week") renderWeek();
   if (viewId === "view-chat" && !currentThreadId) renderChatThreadList();
   if (viewId === "view-schedule") renderScheduleBlockList();
-  if (viewId === "view-diet") renderDiet();
-  if (viewId === "view-budget") renderBudget();
+  if (viewId === "view-diet") renderDietView();
+  if (viewId === "view-budget") renderBudgetView();
   if (viewId === "view-store") renderStoreView();
   if (viewId === "view-profile") renderProfileScreen();
 }
@@ -1945,9 +1950,13 @@ document.getElementById("btn-add-reminder").addEventListener("click", async () =
 // to najwięksi gracze dyskontowi/hipermarketowi w PL — wystarczająca dla V1
 // profilu (dokładny wybór "najbliższych" sklepów po lokalizacji jest poza
 // zakresem V1, patrz RESEARCH_NOTES §14.4).
-const DIET_TASTE_TAGS = ["wegetariańskie", "wegańskie", "bez laktozy", "bez glutenu", "niskowęglowodanowe", "wysokobiałkowe"];
-const DIET_STORES = ["Biedronka", "Lidl", "Auchan", "Kaufland", "Carrefour", "Netto"];
+// NOTE: DIET_TASTE_TAGS, DIET_STORES, buildTagPillRow and diet view helpers
+// have moved to src/views/dietView.js. Kept here only for any lingering usages
+// during the transition; remove once all dependent code is extracted.
+const _DIET_TAGS_MOVED = true;
 
+// Tag-pill helpers remain in app.js because they are reused by task form and
+// other views. Diet-specific variants live in src/views/dietView.js.
 function buildTagPillRow(container, options) {
   container.innerHTML = options
     .map((opt) => `<button type="button" class="tag-pill" data-tag="${opt}" aria-pressed="false">${opt}</button>`)
@@ -1966,358 +1975,10 @@ function setPressedTags(container, tags) {
   container.querySelectorAll(".tag-pill").forEach((p) => p.setAttribute("aria-pressed", set.has(p.dataset.tag) ? "true" : "false"));
 }
 
-const dietTasteTagsEl = document.getElementById("diet-taste-tags");
-const dietPreferredStoresEl = document.getElementById("diet-preferred-stores");
-const recipeTagsEl = document.getElementById("recipe-tags");
-buildTagPillRow(dietTasteTagsEl, DIET_TASTE_TAGS);
-buildTagPillRow(dietPreferredStoresEl, DIET_STORES);
-buildTagPillRow(recipeTagsEl, DIET_TASTE_TAGS);
-
-function nutritionOptionsHtml() {
-  return NUTRITION_SEED.map((n) => `<option value="${n.id}">${n.namePl}</option>`).join("");
-}
-document.getElementById("pantry-food").innerHTML = nutritionOptionsHtml();
-document.getElementById("recipe-ingredient-food").innerHTML = nutritionOptionsHtml();
-
-// Szkic składników budowanego przepisu — trzymany w pamięci do momentu
-// "Zapisz przepis" (przepis to jeden obiekt z tablicą ingredients, nie ma
-// sensu zapisywać go składnik-po-składniku do IndexedDB).
-let recipeIngredientDraft = [];
-
-function renderRecipeIngredientDraft() {
-  const list = document.getElementById("recipe-ingredient-draft-list");
-  list.innerHTML = "";
-  if (!recipeIngredientDraft.length) {
-    list.innerHTML = `<div class="empty-hint">Brak składników — dodaj przynajmniej jeden.</div>`;
-    return;
-  }
-  recipeIngredientDraft.forEach((ing, idx) => {
-    const item = findNutritionItem(ing.foodId);
-    const row = document.createElement("div");
-    row.className = "list-item";
-    row.innerHTML = `
-      <span>${item ? item.namePl : ing.foodId} — ${ing.amountG} g/ml</span>
-      <button class="danger-ghost" data-remove-draft-ing="${idx}">Usuń</button>
-    `;
-    list.appendChild(row);
-  });
-  list.querySelectorAll("[data-remove-draft-ing]").forEach((b) => {
-    b.addEventListener("click", () => {
-      recipeIngredientDraft.splice(Number(b.dataset.removeDraftIng), 1);
-      renderRecipeIngredientDraft();
-    });
-  });
-}
-renderRecipeIngredientDraft();
-
-document.getElementById("btn-add-recipe-ingredient").addEventListener("click", () => {
-  const foodId = document.getElementById("recipe-ingredient-food").value;
-  const amountG = Number(document.getElementById("recipe-ingredient-amount").value);
-  if (!foodId || !amountG || amountG <= 0) return;
-  recipeIngredientDraft.push({ foodId, amountG });
-  document.getElementById("recipe-ingredient-amount").value = "";
-  renderRecipeIngredientDraft();
-});
-
-async function renderPantryList() {
-  const list = document.getElementById("pantry-list");
-  const items = await listPantryItems();
-  list.innerHTML = "";
-  if (!items.length) {
-    list.innerHTML = `<div class="empty-hint">Spiżarnia jest pusta.</div>`;
-    return;
-  }
-  for (const it of items) {
-    const n = findNutritionItem(it.foodId);
-    const row = document.createElement("div");
-    row.className = "list-item";
-    row.innerHTML = `
-      <span>${n ? n.namePl : it.foodId} — ${it.amountG} g/ml</span>
-      <button class="danger-ghost" data-remove-pantry="${it.id}">Usuń</button>
-    `;
-    list.appendChild(row);
-  }
-  list.querySelectorAll("[data-remove-pantry]").forEach((b) => {
-    b.addEventListener("click", async () => {
-      await removePantryItem(b.dataset.removePantry);
-      renderPantryList();
-    });
-  });
-}
-
-async function renderRecipeList() {
-  const list = document.getElementById("recipe-list");
-  const recipeSelect = document.getElementById("mealplan-recipe");
-  const recipes = await listRecipes();
-  recipeSelect.innerHTML = recipes.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
-  list.innerHTML = "";
-  if (!recipes.length) {
-    list.innerHTML = `<div class="empty-hint">Brak zapisanych przepisów.</div>`;
-    return;
-  }
-  for (const r of recipes) {
-    const kcal = recipeCaloriesPerServing(r);
-    const effortLabel = r.batchFriendly
-      ? "jednogarnkowe"
-      : r.prepMinutes != null
-      ? `${r.prepMinutes} min`
-      : "";
-    const row = document.createElement("div");
-    row.className = "list-item";
-    row.innerHTML = `
-      <span>${r.name} <span class="meta">· ${kcal} kcal/porcję · ${r.servings} porcje${effortLabel ? ` · ${effortLabel}` : ""}${r.tags.length ? ` · ${r.tags.join(", ")}` : ""}</span></span>
-      <button class="danger-ghost" data-remove-recipe="${r.id}">Usuń</button>
-    `;
-    list.appendChild(row);
-  }
-  list.querySelectorAll("[data-remove-recipe]").forEach((b) => {
-    b.addEventListener("click", async () => {
-      await removeRecipe(b.dataset.removeRecipe);
-      renderRecipeList();
-      renderMealPlanList();
-    });
-  });
-}
-
-async function renderMealPlanList() {
-  const list = document.getElementById("mealplan-list");
-  const entries = await listMealPlanEntries();
-  const recipes = await listRecipes();
-  const recipeById = new Map(recipes.map((r) => [r.id, r]));
-  list.innerHTML = "";
-  if (!entries.length) {
-    list.innerHTML = `<div class="empty-hint">Nic jeszcze nie zaplanowano.</div>`;
-    return;
-  }
-  const sorted = [...entries].sort((a, b) => (a.date + a.mealSlot).localeCompare(b.date + b.mealSlot));
-  for (const e of sorted) {
-    const r = recipeById.get(e.recipeId);
-    const row = document.createElement("div");
-    row.className = "list-item" + (e.eaten ? " done" : "");
-    row.innerHTML = `
-      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1">
-        <input type="checkbox" ${e.eaten ? "checked disabled" : ""} data-toggle-eaten="${e.id}" />
-        <span><span class="meta">${e.date} · ${e.mealSlot}</span> ${r ? r.name : "(usunięty przepis)"} <span class="meta">· ${e.servings} porcje</span></span>
-      </label>
-      <button class="danger-ghost" data-remove-mealplan="${e.id}">Usuń</button>
-    `;
-    list.appendChild(row);
-  }
-  list.querySelectorAll("[data-toggle-eaten]").forEach((cb) => {
-    cb.addEventListener("change", async () => {
-      await markMealEaten(cb.dataset.toggleEaten);
-      renderMealPlanList();
-      renderPantryList();
-    });
-  });
-  list.querySelectorAll("[data-remove-mealplan]").forEach((b) => {
-    b.addEventListener("click", async () => {
-      await removeMealPlanEntry(b.dataset.removeMealplan);
-      renderMealPlanList();
-    });
-  });
-}
-
-async function renderDiet() {
-  const profile = await getDietProfile();
-  document.getElementById("diet-calorie-goal").value = profile.calorieGoal ?? "";
-  setPressedTags(dietTasteTagsEl, profile.tasteTags);
-  setPressedTags(dietPreferredStoresEl, profile.preferredStores);
-  document.getElementById("mealplan-date").value = todayKey();
-  await renderDietCalorieSuggestion();
-  await renderPantryList();
-  await renderRecipeList();
-  await renderMealPlanList();
-}
-
-/**
- * Sugerowany cel kaloryczny (TDEE) liczony z danych biometrycznych
- * AKTYWNEGO profilu (§21) — tylko podpowiedź z przyciskiem "Użyj",
- * NIGDY nie nadpisuje pola samoistnie. Cel kaloryczny zostaje w pełni
- * ręcznie edytowalny jak dotąd (zero zmiany zachowania dla kogoś, kto
- * nie wypełnił danych osobowych profilu).
- */
-async function renderDietCalorieSuggestion() {
-  const hintEl = document.getElementById("diet-calorie-suggestion");
-  if (!hintEl) return;
-  const profile = await activeProfile();
-  const tdee = calculateTDEE(profile || {});
-  if (!tdee) {
-    hintEl.style.display = "none";
-    hintEl.innerHTML = "";
-    return;
-  }
-  hintEl.style.display = "block";
-  hintEl.innerHTML =
-    `Szacowane zapotrzebowanie wg profilu (TDEE): <strong>${tdee} kcal/dzień</strong> ` +
-    `<button type="button" id="btn-use-tdee-suggestion" class="ghost-small">Użyj</button>`;
-  document.getElementById("btn-use-tdee-suggestion").addEventListener("click", () => {
-    document.getElementById("diet-calorie-goal").value = tdee;
-  });
-}
-
-document.getElementById("btn-save-diet-profile").addEventListener("click", async () => {
-  const calorieGoalRaw = document.getElementById("diet-calorie-goal").value;
-  await saveDietProfile({
-    calorieGoal: calorieGoalRaw ? Number(calorieGoalRaw) : null,
-    tasteTags: getPressedTags(dietTasteTagsEl),
-    preferredStores: getPressedTags(dietPreferredStoresEl),
-  });
-});
-
-document.getElementById("btn-add-pantry").addEventListener("click", async () => {
-  const foodId = document.getElementById("pantry-food").value;
-  const amountG = Number(document.getElementById("pantry-amount").value);
-  if (!foodId || !amountG || amountG <= 0) return;
-  await addPantryAmount(foodId, amountG);
-  document.getElementById("pantry-amount").value = "";
-  renderPantryList();
-});
-
-document.getElementById("btn-save-recipe").addEventListener("click", async () => {
-  const name = document.getElementById("recipe-name").value.trim();
-  const servings = Number(document.getElementById("recipe-servings").value);
-  if (!name || !servings || servings < 1 || !recipeIngredientDraft.length) return;
-  const prepMinutesRaw = document.getElementById("recipe-prep-minutes").value;
-  await createRecipe({
-    name,
-    servings,
-    tags: getPressedTags(recipeTagsEl),
-    ingredients: recipeIngredientDraft,
-    prepMinutes: prepMinutesRaw ? Number(prepMinutesRaw) : null,
-    batchFriendly: document.getElementById("recipe-batch-friendly").checked,
-  });
-  document.getElementById("recipe-name").value = "";
-  document.getElementById("recipe-servings").value = "2";
-  document.getElementById("recipe-prep-minutes").value = "";
-  document.getElementById("recipe-batch-friendly").checked = false;
-  setPressedTags(recipeTagsEl, []);
-  recipeIngredientDraft = [];
-  renderRecipeIngredientDraft();
-  renderRecipeList();
-});
-
-document.getElementById("btn-generate-plan").addEventListener("click", async () => {
-  const days = Math.max(1, Number(document.getElementById("generate-plan-days").value) || 7);
-  await generateMealPlan(todayKey(), days, { mealSlot: "obiad" });
-  renderMealPlanList();
-});
-
-document.getElementById("btn-add-mealplan").addEventListener("click", async () => {
-  const date = document.getElementById("mealplan-date").value;
-  const mealSlot = document.getElementById("mealplan-slot").value;
-  const recipeId = document.getElementById("mealplan-recipe").value;
-  const servings = Number(document.getElementById("mealplan-servings").value);
-  if (!date || !recipeId || !servings || servings < 1) return;
-  await addMealPlanEntry({ date, mealSlot, recipeId, servings });
-  renderMealPlanList();
-});
-
-document.getElementById("btn-generate-shopping-list").addEventListener("click", async () => {
-  const daysAhead = Math.max(1, Number(document.getElementById("shopping-days-ahead").value) || 7);
-  const from = todayKey();
-  // Dodawanie dni przez pola LOKALNE, nigdy toISOString() (ta sama pułapka
-  // co todayKey() unika — toISOString() konwertuje na UTC i w strefie
-  // UTC+2 cofa datę o 1 dzień; wykryte przy weryfikacji generateMealPlan,
-  // patrz src/diet.js#addDaysToDateKey).
-  const toDate = new Date();
-  toDate.setDate(toDate.getDate() + (daysAhead - 1));
-  const to = todayKey(toDate);
-  const missing = await generateShoppingList(from, to);
-  const list = document.getElementById("shopping-list");
-  list.innerHTML = "";
-  if (!missing.length) {
-    list.innerHTML = `<div class="empty-hint">Nic do dokupienia — albo spiżarnia pokrywa plan, albo plan jest pusty.</div>`;
-    return;
-  }
-  for (const m of missing) {
-    const row = document.createElement("div");
-    row.className = "list-item";
-    row.innerHTML = `<span>${m.namePl} — ${m.missingAmount} ${m.unit}</span>`;
-    list.appendChild(row);
-  }
-});
-
-// ---- Budżet (moduł, 2026-11-15) ----
-// Osobna domena od Diety (pieniądze, nie jedzenie) - patrz src/budget.js,
-// RESEARCH_NOTES §16.4. Brak łączenia z innymi modułami w V1 (szyna
-// zdarzeń z §7za gotowa, świadomie niepodłączona).
-const budgetCategorySelect = document.getElementById("budget-entry-category");
-budgetCategorySelect.innerHTML = EXPENSE_CATEGORIES.map((c) => `<option value="${c}">${c}</option>`).join("");
-document.getElementById("budget-entry-date").value = todayKey();
-
-async function renderBudgetEntryList() {
-  const entries = await listBudgetEntries();
-  const list = document.getElementById("budget-entry-list");
-  list.innerHTML = "";
-  if (!entries.length) {
-    list.innerHTML = `<div class="empty-hint">Brak wpisów — dodaj pierwszy wydatek lub dochód powyżej.</div>`;
-    return;
-  }
-  for (const e of entries) {
-    const row = document.createElement("div");
-    row.className = "list-item";
-    const sign = e.type === "income" ? "+" : "−";
-    row.innerHTML = `
-      <span>${e.date} · ${e.category}${e.note ? " · " + e.note : ""} · ${sign}${e.amount} zł</span>
-      <button class="danger-ghost" data-remove-budget-entry="${e.id}">Usuń</button>
-    `;
-    list.appendChild(row);
-  }
-  list.querySelectorAll("[data-remove-budget-entry]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      await removeBudgetEntry(btn.dataset.removeBudgetEntry);
-      await renderBudgetEntryList();
-      await renderBudgetStats();
-    });
-  });
-}
-
-async function renderBudgetStats() {
-  const monthKey = todayKey().slice(0, 7);
-  const profile = await getBudgetProfile();
-  const { spent, income, net } = await monthTotals(monthKey);
-  document.getElementById("stat-budget-spent").textContent = `${spent} zł`;
-  document.getElementById("stat-budget-remaining").textContent =
-    profile.monthlyLimit != null ? `${profile.monthlyLimit - spent} zł` : "—";
-  document.getElementById("stat-budget-income").textContent = `${income} zł`;
-  document.getElementById("stat-budget-net").textContent = `${net >= 0 ? "+" : ""}${net} zł`;
-}
-
-async function renderBudget() {
-  const profile = await getBudgetProfile();
-  document.getElementById("budget-monthly-limit").value = profile.monthlyLimit ?? "";
-  document.getElementById("budget-planned-income").value = profile.plannedIncome ?? "";
-  document.getElementById("budget-savings-goal").value = profile.savingsGoal ?? "";
-  await renderBudgetStats();
-  await renderBudgetEntryList();
-}
-
-document.getElementById("btn-save-budget-profile").addEventListener("click", async () => {
-  const toNumOrNull = (v) => (v === "" ? null : Number(v));
-  await saveBudgetProfile({
-    monthlyLimit: toNumOrNull(document.getElementById("budget-monthly-limit").value),
-    plannedIncome: toNumOrNull(document.getElementById("budget-planned-income").value),
-    savingsGoal: toNumOrNull(document.getElementById("budget-savings-goal").value),
-  });
-  await renderBudgetStats();
-});
-
-document.getElementById("btn-add-budget-entry").addEventListener("click", async () => {
-  const amount = Number(document.getElementById("budget-entry-amount").value);
-  if (!amount) return;
-  await addBudgetEntry({
-    type: document.getElementById("budget-entry-type").value,
-    amount,
-    category: budgetCategorySelect.value,
-    note: document.getElementById("budget-entry-note").value.trim(),
-    date: document.getElementById("budget-entry-date").value || todayKey(),
-  });
-  document.getElementById("budget-entry-amount").value = "";
-  document.getElementById("budget-entry-note").value = "";
-  await renderBudgetEntryList();
-  await renderBudgetStats();
-});
+// ---- Dieta i Zakupy (G7) oraz Budżet — UI przeniesione odpowiednio do
+// src/views/dietView.js i src/views/budgetView.js. Wspólne helpers (tag-pill)
+// pozostają wyżej. Nie usuwamy importów diet/budget na górze, bo inne widoki
+// (Dziś/Tydzień) nadal z nich korzystają.
 
 // ---- Bezpieczeństwo danych (G15) ----
 requestPersistentStorage().then(({ supported, persisted }) => {
