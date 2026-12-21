@@ -1,6 +1,6 @@
-# Jak uruchomić ControlBalance lokalnie (laptop właściciela)
+# Jak uruchomić ControlBalance lokalnie
 
-Zapisane na stałe (2026-11-15), żeby nie zgubić się jak wcześniejsza
+Zapisane na stałe (2026-12-21), żeby nie zgubić się jak wcześniejsza
 instrukcja GitHub Pages, która została przekazana tylko w czacie i nigdy
 nie trafiła do dokumentacji.
 
@@ -15,16 +15,15 @@ poprawnie otwarte przez `file://`. Appka MUSI być serwowana przez
 
 ControlBalance ma **zastrzeżony, stały port 8731** — NIE 8000/8080/3000,
 bo to popularne porty, które łatwo kolidują z innymi projektami na tym
-samym komputerze (właściciel ma inny projekt na `127.0.0.1:8080/owner/`).
-Port 8731 to też ten sam port, którego agent używa do testów smoke w
-środowisku pracy nad appką — spójność, nie przypadek.
+samym komputerze. Port 8731 to też ten sam port, którego agent używa do
+testów smoke w środowisku pracy nad appką — spójność, nie przypadek.
 
 **Nigdy nie zmieniaj tego portu bez zapisania tu nowej wartości** — jeśli
 kiedyś okaże się zajęty, zaktualizuj ten plik I `start_app.sh` razem.
 
 ## Uruchomienie — skrót (zalecane)
 
-W folderze `/home/sebgiz/Dokumenty/ContolBalance/` są dwa pliki:
+W folderze `/projects/kod/ContolBalance/` są dwa pliki:
 
 - `start_app.sh` — skrypt startowy (serwer + otwarcie przeglądarki)
 - `Uruchom_ControlBalance.desktop` — klikalna ikona uruchamiająca skrypt
@@ -37,7 +36,7 @@ dwuklik.
 ## Uruchomienie — ręcznie w terminalu
 
 ```
-cd /home/sebgiz/Dokumenty/ContolBalance/app && (python3 -m http.server 8731 &) && sleep 1 && xdg-open http://localhost:8731
+cd /projects/kod/ContolBalance/app && (python3 -m http.server 8731 &) && sleep 1 && xdg-open http://localhost:8731
 ```
 
 Zatrzymanie serwera (jeśli trzeba): `pkill -f "http.server 8731"`.

@@ -1,6 +1,6 @@
 # PROJECT_INFO — ControlBalance
 
-- **Lokalizacja projektu:** `/projects/kod/_do_analizy/ContolBalance/`
+- **Lokalizacja projektu:** `/projects/kod/ContolBalance/`
 - **Repozytorium GitHub:** https://github.com/sebgiz/ContolBalance
 - **Utworzono:** 2026-12-21
 - **Cel:** Osobista PWA do balansu snu, aktywności, pracy, zadań, diety i budżetu.
