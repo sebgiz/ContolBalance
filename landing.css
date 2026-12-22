@@ -36,6 +36,14 @@ a { color: var(--dusk); }
 
 .hero-content { max-width: 640px; margin: 0 auto; }
 
+.hero-logo {
+  width: 80px;
+  height: 80px;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+
 .hero h1 {
   font-size: clamp(2rem, 6vw, 3rem);
   color: var(--ink);
