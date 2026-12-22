@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ControlBalance</title>
+  <meta name="theme-color" content="#1C2033" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    // Ustaw zapisany motyw PRZED pierwszym malowaniem strony — zapobiega
+    // mignięciu złego motywu (feedback właściciela 2026-10-21, G4).
+    // "auto" (lub brak zapisu) = bez atrybutu, decyduje @media w styles.css.
+    try {
+      var cbTheme = localStorage.getItem("cb:theme");
+      if (cbTheme === "light" || cbTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", cbTheme);
+      }
+    } catch (_) {
+      /* localStorage niedostępny (np. przeglądanie prywatne) — zostaje auto/system */
+    }
+  </script>
+</head>
+<body>
+  <header class="app-header">
+    <button id="btn-profile-avatar" class="profile-avatar-btn" aria-label="Profil">
+      <span id="profile-avatar-header-initial">?</span>
+    </button>
+    <button id="btn-hamburger" class="hamburger-btn" aria-label="Menu">☰</button>
+    <div class="date" id="header-date"></div>
+    <h1>ControlBalance</h1>
+    <div class="mode-row">
+      <span class="mode-badge" id="mode-badge">Dziś: —</span>
+      <select id="day-mode-select" class="mode-select">
+        <option value="">Wyjątek: brak (wg harmonogramu)</option>
+        <option value="work">Wyjątek: Praca</option>
+        <option value="off">Wyjątek: Wolne</option>
+        <option value="sick">Wyjątek: Choroba</option>
+        <option value="vacation">Wyjątek: Urlop</option>
+        <option value="holiday">Wyjątek: Święto</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- Drugi dostęp do nawigacji (hamburger) — pełna lista WSZYSTKICH miejsc
+       w appce (RESEARCH_NOTES §7.3, §23.5: drawer poprawnie skaluje się do
+       wielu pozycji, dopóki nie miesza ról). "Profil" ma od §23 własną,
+       zawsze widoczną ikonę w nagłówku (zob. #btn-profile-avatar) — nie
+       powtarzamy go tutaj, żeby nie było dwóch dróg do tego samego ekranu. -->
+  <div id="nav-drawer-overlay" class="consent-overlay" hidden>
+    <div class="consent-card nav-drawer-card">
+      <h2>Menu</h2>
+      <div class="nav-drawer-list">
+        <button data-view="view-today">Dziś</button>
+        <button data-view="view-schedule">Plan</button>
+        <button data-view="view-tasks">Zadania</button>
+        <button data-view="view-diet">Dieta</button>
+        <button data-view="view-budget">Budżet</button>
+        <button data-view="view-reminders">Przypomnienia</button>
+        <button data-view="view-week">Tydzień</button>
+        <button data-view="view-chat">Czat</button>
+        <button data-view="view-store">Sklep</button>
+      </div>
+      <div class="theme-switch-row">
+        <label for="theme-select">Wygląd</label>
+        <select id="theme-select">
+          <option value="auto">Automatyczny (wg urządzenia)</option>
+          <option value="light">Jasny</option>
+          <option value="dark">Ciemny</option>
+        </select>
+      </div>
+
+      <div class="field-label" style="margin-top:14px">Dane</div>
+      <div id="storage-persist-status" class="meta" style="margin-bottom:8px"></div>
+      <div class="inline-form">
+        <button type="button" id="btn-export-backup" class="ghost-small">Pobierz kopię zapasową</button>
+        <button type="button" id="btn-import-backup" class="ghost-small">Przywróć z pliku</button>
+        <input type="file" id="import-backup-file" accept="application/json" hidden />
+      </div>
+      <button id="btn-close-drawer" class="danger-ghost" style="width:100%;margin-top:10px">Zamknij</button>
+    </div>
+  </div>
+
+  <div id="escalation-banner" class="escalation-banner" hidden></div>
+
+  <main>
+    <!-- PROFIL (§22, 2026-11-15) — dedykowany ekran tożsamości, NIE pola
+         upchnięte w szufladzie ustawień razem z Wygląd/Dane. Wzorem
+         wzorców "profile hub" (identity header na górze, długi ogon
+         ustawień aplikacyjnych gdzie indziej) — patrz RESEARCH_NOTES
+         §22, Architecture Manifest §7zh. -->
+    <section class="view" id="view-profile">
+      <div class="profile-header">
+        <div class="profile-avatar" id="profile-avatar-initial"></div>
+        <div>
+          <div class="profile-header-name" id="profile-header-name">—</div>
+          <div class="profile-header-sub">Profil = osoba używająca appki. Dane modułów są wspólne, profil steruje tylko tym, co widzisz.</div>
+        </div>
+      </div>
+
+      <div class="field-label">Przełącz profil</div>
+      <div class="inline-form">
+        <select id="profile-select" style="flex:1"></select>
+        <button type="button" id="btn-add-profile" class="ghost-small">+ Nowy profil</button>
+      </div>
+      <div class="inline-form">
+        <input type="text" id="profile-rename-input" placeholder="Nazwa profilu" style="flex:1" />
+        <button type="button" id="btn-rename-profile" class="ghost-small">Zmień nazwę</button>
+        <button type="button" id="btn-delete-profile" class="ghost-small">Usuń profil</button>
+      </div>
+
+      <h2 class="block-title">Dane biometryczne
+        <button type="button" class="info-dot" aria-label="Wyjaśnienie: dane biometryczne" data-tip="Opcjonalne. Pozwalają modułom liczyć rzeczy zależne od ciała — np. Dieta policzy sugerowany cel kaloryczny (BMR/TDEE, wzór Mifflin-St Jeor). Nic z tego nie jest widoczne gdzie indziej.">ⓘ</button>
+      </h2>
+      <div class="inline-form">
+        <select id="profile-sex" style="flex:1">
+          <option value="">Płeć: brak</option>
+          <option value="M">Mężczyzna</option>
+          <option value="K">Kobieta</option>
+        </select>
+        <input type="number" id="profile-birth-year" placeholder="Rok urodzenia" style="flex:1" />
+      </div>
+      <div class="inline-form">
+        <input type="number" id="profile-height-cm" placeholder="Wzrost (cm)" style="flex:1" />
+        <input type="number" id="profile-weight-kg" placeholder="Waga (kg)" style="flex:1" />
+      </div>
+      <div class="inline-form">
+        <select id="profile-activity-level" style="flex:1">
+          <option value="">Aktywność: brak</option>
+          <option value="1.2">Siedząca (mało/brak ruchu)</option>
+          <option value="1.375">Lekka (ruch 1-3x/tydz.)</option>
+          <option value="1.55">Umiarkowana (3-5x/tydz.)</option>
+          <option value="1.725">Wysoka (6-7x/tydz.)</option>
+          <option value="1.9">Bardzo wysoka (praca fizyczna/2x dziennie)</option>
+        </select>
+      </div>
+      <div class="inline-form">
+        <button type="button" id="btn-save-body-profile" class="accent">Zapisz dane</button>
+      </div>
+      <div id="profile-bmr-preview" class="meta" style="margin-bottom:8px"></div>
+    </section>
+
+    <!-- DZIŚ -->
+    <section class="view active" id="view-today">
+      <div class="timeline-card">
+        <div id="day-timeline"></div>
+        <div class="now-next" id="now-next-panel">
+          <div id="now-next-content"></div>
+        </div>
+      </div>
+
+      <div class="block-title" style="margin-top:0">Bilans dziś</div>
+      <div class="stat-row" id="balance-hero">
+        <div class="stat-tile" data-module="sleep">
+          <div class="value" id="stat-sleep">—</div>
+          <div class="label">sen</div>
+          <div class="sub" id="stat-sleep-sub">cel 7-9h</div>
+        </div>
+        <div class="stat-tile" data-module="activity">
+          <div class="value" id="stat-activity">—</div>
+          <div class="label">aktywność</div>
+          <div class="sub" id="stat-activity-sub">cel ~30 min</div>
+        </div>
+        <div class="stat-tile" data-module="work">
+          <div class="value" id="stat-work">—</div>
+          <div class="label">praca</div>
+        </div>
+        <div class="stat-tile">
+          <div class="value" id="stat-meals">—</div>
+          <div class="label">posiłki</div>
+          <div class="sub" id="stat-meals-sub">&nbsp;</div>
+        </div>
+      </div>
+
+      <div class="block-title">Zaplanowane na dziś</div>
+      <div class="list" id="today-schedule-list"></div>
+
+      <details class="quick-actions">
+        <summary>Szybkie akcje (sen / praca / aktywność / posiłek)</summary>
+
+        <div data-module="sleep">
+          <div class="block-title">Sen</div>
+          <div class="action-row">
+            <button id="btn-sleep-toggle" class="primary">Rozpocznij sen</button>
+          </div>
+        </div>
+
+        <div data-module="work">
+          <div class="block-title">Praca</div>
+          <div class="action-row">
+            <button id="btn-work-toggle" class="primary">Rozpocznij pracę</button>
+          </div>
+        </div>
+
+        <div data-module="activity">
+          <div class="block-title">Aktywność</div>
+          <div class="inline-form">
+            <select id="activity-type"></select>
+            <label class="time-field">godz <input id="activity-duration-h" type="number" placeholder="0" min="0" max="23" style="max-width:56px" /></label>
+            <label class="time-field">min <input id="activity-duration-m" type="number" placeholder="0" min="0" max="59" style="max-width:56px" /></label>
+            <button id="btn-add-activity" class="accent">Dodaj</button>
+          </div>
+          <div class="inline-form">
+            <input id="activity-custom-label" type="text" placeholder="lub wpisz własną nazwę (opcjonalnie)…" />
+          </div>
+        </div>
+
+        <div class="block-title">Posiłek</div>
+        <div class="action-row">
+          <button id="btn-add-meal" class="accent">Odnotuj posiłek teraz</button>
+        </div>
+      </details>
+
+      <div class="list" id="activity-list"></div>
+    </section>
+
+    <!-- ZADANIA -->
+    <section class="view" id="view-tasks">
+      <h2 class="block-title" style="margin-top:28px">Zadania dziś
+        <button type="button" class="info-dot" aria-label="Wyjaśnienie: Zadania vs Plan" data-tip="Krótkie sprawy do zrobienia — bez stałych pór dnia jak w Planie (praca/sen/aktywność/posiłki). Możesz podać: dzień (puste = Kiedykolwiek, zawsze widoczne), orientacyjną godzinę (pojawi się jako punkt na osi czasu) i powtarzalność (codziennie / co tydzień w wybrane dni).">ⓘ</button>
+      </h2>
+      <div class="inline-form">
+        <input id="task-title" type="text" placeholder="Nowe zadanie…" />
+        <input id="task-date" type="date" placeholder="dzień (puste = kiedykolwiek)" />
+        <input id="task-time" type="time" placeholder="godzina (opcjonalnie)" style="max-width:110px" />
+      </div>
+      <div class="inline-form">
+        <select id="task-freq">
+          <option value="none" selected>Jednorazowo</option>
+          <option value="daily">Codziennie</option>
+          <option value="weekly">Co tydzień, w wybrane dni</option>
+        </select>
+        <button type="button" class="info-dot" aria-label="Wyjaśnienie: powtarzalność zadania" data-tip="Dla &quot;Codziennie&quot;/&quot;Co tydzień&quot; dzień powyżej to data STARTU powtarzania. Każde wystąpienie odhacza się osobno.">ⓘ</button>
+      </div>
+      <div class="weekday-pill-row" id="task-weekday-row" hidden>
+        <div class="weekday-pills">
+          <button type="button" class="weekday-pill" data-day="1" aria-pressed="true">P</button>
+          <button type="button" class="weekday-pill" data-day="2" aria-pressed="true">W</button>
+          <button type="button" class="weekday-pill" data-day="3" aria-pressed="true">Ś</button>
+          <button type="button" class="weekday-pill" data-day="4" aria-pressed="true">C</button>
+          <button type="button" class="weekday-pill" data-day="5" aria-pressed="true">P</button>
+          <button type="button" class="weekday-pill" data-day="6" aria-pressed="false">S</button>
+          <button type="button" class="weekday-pill" data-day="0" aria-pressed="false">N</button>
+        </div>
+      </div>
+      <div class="inline-form">
+        <button id="btn-add-task" class="accent">Dodaj</button>
+      </div>
+      <div class="list" id="task-list"></div>
+    </section>
+
+    <!-- DIETA (G7) -->
+    <section class="view" id="view-diet">
+      <h2 class="block-title" style="margin-top:28px">Profil diety
+        <button type="button" class="info-dot" aria-label="Wyjaśnienie: profil diety" data-tip="Cel kaloryczny i preferencje smakowe dobierają proponowane przepisy. Preferowane sklepy ograniczają zakres (więcej o tym w przyszłości, patrz Plan zakupów).">ⓘ</button>
+      </h2>
+      <div class="inline-form">
+        <input id="diet-calorie-goal" type="number" min="0" step="50" placeholder="Cel kaloryczny/dzień (opcjonalnie)" />
+      </div>
+      <div id="diet-calorie-suggestion" class="meta" style="display:none; margin-bottom:8px"></div>
+      <div class="field-label">Preferencje smakowe</div>
+      <div class="tag-pill-row" id="diet-taste-tags" data-tag-group="taste"></div>
+      <div class="field-label">Preferowane sklepy</div>
+      <div class="tag-pill-row" id="diet-preferred-stores" data-tag-group="stores"></div>
+      <div class="inline-form">
+        <button id="btn-save-diet-profile" class="accent">Zapisz profil</button>
+      </div>
+
+      <h2 class="block-title">Wirtualna lodówka
+        <button type="button" class="info-dot" aria-label="Wyjaśnienie: wirtualna lodówka" data-tip="Co masz w domu — lista zakupów liczy tylko to, czego faktycznie brakuje do zaplanowanych posiłków.">ⓘ</button>
+      </h2>
+      <div class="inline-form">
+        <select id="pantry-food"></select>
+        <input id="pantry-amount" type="number" min="0" step="10" placeholder="ilość (g/ml)" style="max-width:120px" />
+        <button id="btn-add-pantry" class="accent">Dodaj</button>
+      </div>
+      <div class="list" id="pantry-list"></div>
+
+      <h2 class="block-title">Przepisy</h2>
+      <div class="inline-form">
+        <input id="recipe-name" type="text" placeholder="Nazwa przepisu…" />
+        <input id="recipe-servings" type="number" min="1" step="1" value="2" placeholder="porcje" style="max-width:90px" />
+      </div>
+      <div class="inline-form">
+        <input id="recipe-prep-minutes" type="number" min="0" step="5" placeholder="czas przygotowania (min, opcjonalnie)" />
+        <label style="display:flex;align-items:center;gap:6px;white-space:nowrap">
+          <input id="recipe-batch-friendly" type="checkbox" />
+          jednogarnkowe/na kilka dni
+        </label>
+      </div>
+      <div class="field-label">Tagi (profil smakowy)</div>
+      <div class="tag-pill-row" id="recipe-tags" data-tag-group="taste"></div>
+      <div class="field-label">Składniki</div>
+      <div class="inline-form">
+        <select id="recipe-ingredient-food"></select>
+        <input id="recipe-ingredient-amount" type="number" min="0" step="10" placeholder="ilość (g/ml)" style="max-width:120px" />
+        <button type="button" id="btn-add-recipe-ingredient" class="ghost-small">+ Dodaj składnik</button>
+      </div>
+      <div class="list" id="recipe-ingredient-draft-list"></div>
+      <div class="inline-form">
+        <button id="btn-save-recipe" class="accent">Zapisz przepis</button>
+      </div>
+      <div class="list" id="recipe-list"></div>
+
+      <h2 class="block-title">Plan posiłków</h2>
+      <div class="inline-form">
+        <input id="mealplan-date" type="date" />
+        <select id="mealplan-slot">
+          <option value="śniadanie">Śniadanie</option>
+          <option value="obiad" selected>Obiad</option>
+          <option value="kolacja">Kolacja</option>
+          <option value="przekąska">Przekąska</option>
+        </select>
+      </div>
+      <div class="inline-form">
+        <select id="mealplan-recipe"></select>
+        <input id="mealplan-servings" type="number" min="1" step="1" value="1" placeholder="porcje" style="max-width:90px" />
+        <button id="btn-add-mealplan" class="accent">Dodaj do planu</button>
+      </div>
+      <div class="inline-form">
+        <input id="generate-plan-days" type="number" min="1" step="1" value="7" placeholder="dni naprzód" style="max-width:110px" />
+        <button type="button" id="btn-generate-plan" class="ghost-small">Wygeneruj plan (obiady)</button>
+        <button type="button" class="info-dot" aria-label="Wyjaśnienie: generator planu" data-tip="Proponuje jeden obiad na każdy dzień od dziś, dobrany do celu kalorycznego i profilu smakowego. W dni zaplanowane jako 'praca' preferuje dania jednogarnkowe/szybkie. Unika powtórki tego samego przepisu częściej niż raz na 2 dni. Każdą propozycję można później zmienić lub usunąć ręcznie poniżej.">ⓘ</button>
+      </div>
+      <div class="list" id="mealplan-list"></div>
+
+      <h2 class="block-title">Lista zakupów
+        <button type="button" class="info-dot" aria-label="Wyjaśnienie: lista zakupów" data-tip="Suma składników zaplanowanych posiłków w wybranym zakresie dni, minus to, co już jest w wirtualnej lodówce.">ⓘ</button>
+      </h2>
+      <div class="inline-form">
+        <input id="shopping-days-ahead" type="number" min="1" step="1" value="7" placeholder="dni naprzód" style="max-width:110px" />
+        <button id="btn-generate-shopping-list" class="accent">Oblicz</button>
+      </div>
+      <div class="list" id="shopping-list"></div>
+    </section>
+
+    <!-- BUDŻET -->
+    <section class="view" id="view-budget">
+      <h2 class="block-title" style="margin-top:28px">Profil budżetu
+        <button type="button" class="info-dot" aria-label="Wyjaśnienie: profil budżetu" data-tip="Limit miesięczny i planowany dochód to punkty odniesienia dla bilansu poniżej - appka nie blokuje wydatków, tylko pokazuje, jak wypadasz na ich tle.">ⓘ</button>
+      </h2>
+      <div class="inline-form">
+        <input id="budget-monthly-limit" type="number" min="0" step="50" placeholder="Limit miesięczny (opcjonalnie)" />
+      </div>
+      <div class="inline-form">
+        <input id="budget-planned-income" type="number" min="0" step="50" placeholder="Planowany dochód/miesiąc (opcjonalnie)" />
+      </div>
+      <div class="inline-form">
+        <input id="budget-savings-goal" type="number" min="0" step="50" placeholder="Cel oszczędności (opcjonalnie)" />
+      </div>
+      <div class="inline-form">
+        <button id="btn-save-budget-profile" class="accent">Zapisz profil</button>
+      </div>
+
+      <h2 class="block-title">Bilans tego miesiąca</h2>
+      <div class="stat-row" id="budget-stat-row">
+        <div class="stat-tile">
+          <div class="value" id="stat-budget-spent">—</div>
+          <div class="label">wydano</div>
+        </div>
+        <div class="stat-tile">
+          <div class="value" id="stat-budget-remaining">—</div>
+          <div class="label">pozostało</div>
+        </div>
+        <div class="stat-tile">
+          <div class="value" id="stat-budget-income">—</div>
+          <div class="label">dochód</div>
+        </div>
+        <div class="stat-tile">
+          <div class="value" id="stat-budget-net">—</div>
+          <div class="label">saldo</div>
+        </div>
+      </div>
+
+      <h2 class="block-title">Nowy wpis</h2>
+      <div class="inline-form">
+        <select id="budget-entry-type">
+          <option value="expense" selected>Wydatek</option>
+          <option value="income">Dochód</option>
+        </select>
+        <input id="budget-entry-amount" type="number" min="0" step="1" placeholder="kwota" style="max-width:120px" />
+      </div>
+      <div class="inline-form">
+        <select id="budget-entry-category"></select>
+        <input id="budget-entry-date" type="date" />
+      </div>
+      <div class="inline-form">
+        <input id="budget-entry-note" type="text" placeholder="notatka (opcjonalnie)…" />
+        <button id="btn-add-budget-entry" class="accent">Dodaj</button>
+      </div>
+      <div class="list" id="budget-entry-list"></div>
+    </section>
+
+    <!-- SKLEP (§20/§7zf) — przegląd i włączanie/wyłączanie modułów dla
+         aktywnego profilu. Zastępuje pigułki wcześniej żyjące w drawerze
+         (§7z/§7ze). Dziś: 6 wbudowanych modułów, "Dodaj"/"Odłącz" to
+         czysty toggle widoczności (zero sieci) — w przyszłości (po G5)
+         ten sam ekran dostanie zakładkę "Przeglądaj" dla realnego
+         katalogu od innych developerów (RESEARCH_NOTES §20.4). -->
+    <section class="view" id="view-store">
+      <h2 class="block-title" style="margin-top:28px">Sklep
+        <button type="button" class="info-dot" aria-label="Wyjaśnienie: Sklep" data-tip="Włącz lub wyłącz moduły dla aktywnego profilu (wybór profilu: ☰). Dane modułu nie są usuwane po wyłączeniu — tylko schowane z nawigacji. Dziś wszystkie moduły są wbudowane w appkę (zero sieci); w przyszłości tu pojawią się też moduły od innych developerów.">ⓘ</button>
+      </h2>
+      <div id="store-module-list"></div>
+    </section>
+
+    <!-- PRZYPOMNIENIA -->
+    <section class="view" id="view-reminders">
+      <h2 class="block-title" style="margin-top:28px">Dźwięk alarmu</h2>
+      <div class="inline-form">
+        <select id="alarm-sound-select">
+          <option value="classic">Klasyczny dzwonek</option>
+          <option value="gentle">Łagodny (narastający)</option>
+          <option value="urgent">Pilny (trzy sygnały)</option>
+          <option value="digital">Cyfrowy (beep-boop)</option>
+          <option value="chime">Dzwonek/kurant</option>
+          <option value="birds">Ptaki (syntetyzowane)</option>
+        </select>
+        <button id="btn-test-alarm-sound" class="ghost-small">Testuj</button>
+      </div>
+      <div class="field-caption">Syntetyzowane dźwięki (Web Audio) — bez plików do pobrania, działają w pełni offline. Dotyczy alarmów "Stanowczo" (Pora snu/Pobudka/przypomnienia).</div>
+
+      <h2 class="block-title" style="margin-top:28px">Pora snu — reguła startowa</h2>
+      <div class="risk-note">
+        Działa niezawodnie, gdy ta karta/aplikacja jest otwarta. Pełne powiadomienia w tle
+        wymagają wersji natywnej (zaplanowane w kolejnym etapie).
+      </div>
+      <div class="inline-form">
+        <input id="bedtime-time" type="time" value="23:00" />
+        <select id="bedtime-severity">
+          <option value="gentle">Delikatnie</option>
+          <option value="visual" selected>Wizualnie (baner)</option>
+          <option value="firm">Stanowczo (alarm)</option>
+        </select>
+        <button id="btn-save-bedtime" class="accent">Zapisz</button>
+      </div>
+      <div class="empty-hint" id="bedtime-status"></div>
+
+      <h2 class="block-title">Pobudka — reguła startowa</h2>
+      <div class="inline-form">
+        <input id="waketime-time" type="time" value="07:00" />
+        <select id="waketime-severity">
+          <option value="gentle">Delikatnie</option>
+          <option value="visual" selected>Wizualnie (baner)</option>
+          <option value="firm">Stanowczo (alarm)</option>
+        </select>
+        <button id="btn-save-waketime" class="accent">Zapisz</button>
+      </div>
+      <div class="empty-hint" id="waketime-status"></div>
+
+      <h2 class="block-title">Przypomnienia</h2>
+      <div class="inline-form">
+        <input id="reminder-label" type="text" placeholder="Treść przypomnienia…" />
+      </div>
+      <div class="inline-form">
+        <input id="reminder-time" type="time" />
+        <select id="reminder-repeat">
+          <option value="daily">Codziennie</option>
+          <option value="none">Jednorazowo dziś</option>
+        </select>
+      </div>
+      <div class="inline-form">
+        <select id="reminder-severity">
+          <option value="gentle">Delikatnie</option>
+          <option value="visual">Wizualnie (baner)</option>
+          <option value="firm">Stanowczo (alarm)</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)">
+          <input type="checkbox" id="reminder-is-work" /> dotyczy pracy
+        </label>
+        <button id="btn-add-reminder" class="accent">Dodaj</button>
+      </div>
+      <div class="list" id="reminder-list"></div>
+    </section>
+
+    <!-- TYDZIEŃ -->
+    <section class="view" id="view-week">
+      <h2 class="block-title" style="margin-top:28px">Ostatnie 7 dni</h2>
+      <div id="week-stats" class="stat-row"></div>
+      <div class="block-title">Sen (godziny / dzień)</div>
+      <div class="week-bar-row" id="week-sleep-bars"></div>
+      <div id="week-risk-notes"></div>
+      <div class="block-title">Bilans 6 modułów (tydzień)</div>
+      <div class="ring-row" id="week-rings"></div>
+      <div class="list" id="week-portfolio-list"></div>
+      <div class="block-title">Tydzień vs miesiąc</div>
+      <div id="week-month-compare"></div>
+
+      <h2 class="block-title">Samopoczucie (WHO-5)</h2>
+      <div class="risk-note">
+        Walidowany, kliniczny kwestionariusz (WHO-5) — 5 pytań o ostatnie 2
+        tygodnie, uzupełnienie liczb godzinowych o subiektywne odczucie.
+        Jeden check-in na tydzień.
+      </div>
+      <div id="who5-card"></div>
+    </section>
+
+    <!-- HARMONOGRAM -->
+    <section class="view" id="view-schedule">
+      <h2 class="block-title" style="margin-top:28px" id="sched-form-title">Nowy blok planu</h2>
+      <div class="risk-note">
+        Tryb dnia (praca/wolne) jest WYLICZANY z bloków typu "Praca" poniżej —
+        nie trzeba go ustawiać ręcznie. Wyjątek (choroba/urlop/święto) ustawiasz
+        w nagłówku widoku "Dziś".
+      </div>
+      <div id="sched-form-card">
+        <div class="sched-edit-banner" id="sched-edit-banner" hidden></div>
+        <div class="inline-form">
+          <select id="sched-kind">
+            <option value="work">Praca</option>
+            <option value="sleep">Sen</option>
+            <option value="activity">Aktywność</option>
+            <option value="meal">Posiłek</option>
+          </select>
+          <select id="sched-activity-type" hidden></select>
+          <input id="sched-label" type="text" placeholder="Etykieta (opcjonalnie)…" />
+        </div>
+        <div class="inline-form">
+          <label class="time-field">od <input id="sched-time" type="time" /></label>
+          <label class="time-field">do <input id="sched-end-time" type="time" /></label>
+          <span class="meta" id="sched-duration-preview">&nbsp;</span>
+        </div>
+        <div class="inline-form">
+          <select id="sched-freq">
+            <option value="once">Jednorazowo</option>
+            <option value="daily">Codziennie</option>
+            <option value="weekly" selected>Co tydzień, w wybrane dni</option>
+          </select>
+          <input id="sched-until" type="date" placeholder="do kiedy (opcjonalnie)" />
+          <button type="button" class="info-dot" aria-label="Wyjaśnienie: częstotliwość" data-tip="Jak często blok ma się powtarzać — &quot;Jednorazowo&quot; tylko dziś, &quot;Co tydzień&quot; wg wybranych dni poniżej.">ⓘ</button>
+        </div>
+        <div class="weekday-pill-row" id="sched-weekday-row">
+          <div class="weekday-pills">
+            <button type="button" class="weekday-pill" data-day="1" aria-pressed="true">P</button>
+            <button type="button" class="weekday-pill" data-day="2" aria-pressed="true">W</button>
+            <button type="button" class="weekday-pill" data-day="3" aria-pressed="true">Ś</button>
+            <button type="button" class="weekday-pill" data-day="4" aria-pressed="true">C</button>
+            <button type="button" class="weekday-pill" data-day="5" aria-pressed="true">P</button>
+            <button type="button" class="weekday-pill" data-day="6" aria-pressed="false">S</button>
+            <button type="button" class="weekday-pill" data-day="0" aria-pressed="false">N</button>
+          </div>
+          <button type="button" class="info-dot" aria-label="Wyjaśnienie: dni tygodnia" data-tip="Wybierz dni, w które blok się powtarza (tylko dla &quot;Co tydzień&quot;).">ⓘ</button>
+        </div>
+        <details class="advanced-options">
+          <summary>Opcje zaawansowane</summary>
+          <label class="field-label" id="sched-color-label">Kolor (opcjonalnie):</label>
+          <div class="color-swatch-row" id="sched-color-row" role="group" aria-labelledby="sched-color-label"></div>
+          <label class="field-label" for="sched-mode-filter">Pokazuj ten blok:</label>
+          <select id="sched-mode-filter">
+            <option value="">Zawsze (niezależnie od trybu dnia)</option>
+            <option value="off">Tylko w trybie: Wolne</option>
+            <option value="work">Tylko w trybie: Praca</option>
+            <option value="sick">Tylko w trybie: Choroba</option>
+            <option value="vacation">Tylko w trybie: Urlop</option>
+            <option value="holiday">Tylko w trybie: Święto</option>
+          </select>
+          <div class="field-caption">Domyślnie ("Zawsze") blok jest widoczny codziennie. Wybierz tryb, żeby pokazywać go tylko w te dni, kiedy ten tryb jest aktywny (np. siłownia tylko w dni wolne).</div>
+        </details>
+        <div class="inline-form">
+          <button id="btn-add-schedule" class="accent">Dodaj do planu</button>
+          <button id="btn-cancel-schedule-edit" class="danger-ghost" hidden>Anuluj</button>
+        </div>
+      </div>
+
+      <h2 class="block-title">Zaplanowane bloki</h2>
+      <div class="list" id="schedule-block-list"></div>
+    </section>
+
+    <!-- CZAT -->
+    <section class="view" id="view-chat">
+      <div id="chat-threads-pane">
+        <h2 class="block-title" style="margin-top:28px">Zaproszenie</h2>
+        <div class="risk-note">
+          Czat jest punkt-punkt (P2P) — żadna wiadomość nie przechodzi przez
+          serwer administracji ControlBalance. Działa tylko, gdy obie strony
+          mają otwartą aplikację w tym samym czasie.
+        </div>
+        <div class="inline-form">
+          <button id="btn-create-invite" class="accent">Utwórz nowe zaproszenie</button>
+        </div>
+        <div class="empty-hint" id="invite-display" hidden></div>
+
+        <h2 class="block-title">Dołącz do czatu</h2>
+        <div class="inline-form">
+          <input id="join-code-input" type="text" placeholder="Wklej kod lub link zaproszenia…" />
+          <button id="btn-join-thread" class="accent">Dołącz</button>
+        </div>
+
+        <h2 class="block-title">Relay czatu</h2>
+        <div class="risk-note">
+          Czat wymaga wspólnego relaya WebSocket. Domyślnie używany jest
+          lokalny adres <code>ws://localhost:8765</code> — wymaga uruchomienia
+          własnego relaya lub dostępu do relaya w tej samej sieci.
+        </div>
+        <div class="inline-form">
+          <input id="chat-relay-urls" type="text" placeholder="ws://localhost:8765" style="flex:2" />
+          <button id="btn-save-chat-relay" class="accent">Zapisz</button>
+        </div>
+
+        <h2 class="block-title">Twoje czaty</h2>
+        <div class="list" id="chat-thread-list"></div>
+      </div>
+
+      <div id="chat-conversation-pane" hidden>
+        <div class="chat-conv-header">
+          <button id="btn-back-to-threads" class="danger-ghost">← Wszystkie czaty</button>
+          <span id="chat-conv-status" class="meta">—</span>
+        </div>
+        <div class="list" id="chat-message-list"></div>
+        <div class="inline-form">
+          <input id="chat-message-input" type="text" placeholder="Napisz wiadomość…" />
+          <button id="btn-send-message" class="accent">Wyślij</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Ekran zgody E2E — MUSI pojawić się przed pierwszym użyciem czatu (ROADMAP G9, wymóg właściciela 2026-10-20) -->
+  <div id="chat-consent-overlay" class="consent-overlay" hidden>
+    <div class="consent-card">
+      <h2>Zanim zaczniesz czatować</h2>
+      <ul>
+        <li>Wiadomości są przesyłane bezpośrednio między urządzeniami (P2P) — czat jest szyfrowany end-to-end.</li>
+        <li>Żadna wiadomość nie jest nigdzie przechowywana poza urządzeniami rozmówców — nie ma serwera, który je zapisuje.</li>
+        <li>Administracja ControlBalance nie ma możliwości wejścia na niczyje urządzenie w celu zabezpieczenia lub odzyskania wiadomości — nie ma od tego odwrotu.</li>
+        <li>Cała odpowiedzialność za treść, bezpieczeństwo i kopie zapasowe rozmów leży po stronie użytkownika. Korzystaj świadomie.</li>
+      </ul>
+      <button id="btn-accept-consent" class="primary">Rozumiem, zgadzam się</button>
+    </div>
+  </div>
+
+  <!-- "Dock" (RESEARCH_NOTES §23): pozycja stała, zawartość renderowana w
+       app.js (renderDock) z Dziś/Plan/Sklep jako zakotwiczonymi krańcami +
+       do 2 środkowych slotów wypełnianych modułami WŁĄCZONYMI w Sklepie
+       (nie statyczny HTML — stąd puste na starcie). -->
+  <nav class="bottom-nav" id="bottom-nav"></nav>
+
+  <!-- rrule.js (RFC 5545) — silnik powtarzalności harmonogramu (G11), ładowany
+       jako klasyczny UMD script (ES5, bez build stepu), analogicznie do
+       Trystero w G9. Globalna zmienna: window.rrule.RRule -->
+  <script src="https://cdn.jsdelivr.net/npm/rrule@2.8.1/dist/es5/rrule.min.js"></script>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
