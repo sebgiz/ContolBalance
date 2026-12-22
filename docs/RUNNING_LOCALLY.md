@@ -23,7 +23,7 @@ kiedyś okaże się zajęty, zaktualizuj ten plik I `start_app.sh` razem.
 
 ## Uruchomienie — skrót (zalecane)
 
-W folderze `/projects/kod/ContolBalance/` są dwa pliki:
+W folderze `/projects/kod/ControlBalance/` są dwa pliki:
 
 - `start_app.sh` — skrypt startowy (serwer + otwarcie przeglądarki)
 - `Uruchom_ControlBalance.desktop` — klikalna ikona uruchamiająca skrypt
@@ -36,7 +36,7 @@ dwuklik.
 ## Uruchomienie — ręcznie w terminalu
 
 ```
-cd /projects/kod/ContolBalance/app && (python3 -m http.server 8731 &) && sleep 1 && xdg-open http://localhost:8731
+cd /projects/kod/ControlBalance/app && (python3 -m http.server 8731 &) && sleep 1 && xdg-open http://localhost:8731
 ```
 
 Zatrzymanie serwera (jeśli trzeba): `pkill -f "http.server 8731"`.

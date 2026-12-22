@@ -1,7 +1,7 @@
 {
-  "name": "contolbalance",
+  "name": "controlbalance",
   "version": "1.0.0",
-  "description": "",
+  "description": "PWA do balansu snu, aktywności, pracy, zadań, diety i budżetu",
   "main": "index.js",
   "directories": {
     "doc": "docs"
@@ -12,14 +12,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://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@github.com/sebgiz/ContolBalance.git"
+    "url": "git+https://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@github.com/sebgiz/ControlBalance.git"
   },
-  "keywords": [],
+  "keywords": ["pwa", "health", "productivity", "budget", "offline-first"],
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/sebgiz/ContolBalance/issues"
+    "url": "https://github.com/sebgiz/ControlBalance/issues"
   },
-  "homepage": "https://github.com/sebgiz/ContolBalance#readme",
+  "homepage": "https://sebgiz.github.io/ControlBalance/",
   "devDependencies": {
     "@trystero-p2p/core": "^0.27.0",
     "@trystero-p2p/ws-relay": "^0.26.0",

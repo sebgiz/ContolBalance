@@ -209,7 +209,7 @@ przypisanej kolejności).
 urządzeniami.**
 
 Dystrybucja testowa jest gotowa: projekt jest publiczny i dostępny przez
-GitHub Pages pod `https://sebgiz.github.io/ContolBalance/`. Jest to jeden
+GitHub Pages pod `https://sebgiz.github.io/ControlBalance/`. Jest to jeden
 link dla wszystkich platform — Android, iOS, Windows, macOS, Linux.
 Tester otwiera link w przeglądarce, a przeglądarka oferuje „Dodaj do ekranu
 głównego" (PWA).

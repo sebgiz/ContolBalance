@@ -2,7 +2,7 @@
 Type=Application
 Name=ControlBalance
 Comment=Uruchom appke ControlBalance lokalnie (serwer + przegladarka)
-Exec=bash /projects/kod/ContolBalance/start_app.sh
+Exec=bash /projects/kod/ControlBalance/start_app.sh
 Icon=utilities-terminal
 Terminal=false
 Categories=Utility;
