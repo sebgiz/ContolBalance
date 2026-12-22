@@ -1,6 +1,9 @@
 # ControlBalance — audyt: co poprawić/dodać przed testami P2P
 
-Plik tymczasowy (zostanie przeniesiony do docs/ lub usunięty po decyzji właściciela).
+Aktualizacja 2026-12-22:
+- Dodano przycisk instalacji PWA w menu hamburgera (`beforeinstallprompt`).
+- Wygenerowano kod QR do szybkiego otwarcia strony na telefonie/tablecie: `docs/assets/qr-install.png`.
+- Uzupełniono `manifest.json` o `categories`, `lang`, `dir`.
 
 ## 1. Nazewnictwo i zaufanie do marki ✅ (już naprawione)
 - Literówka `ContolBalance` → `ControlBalance` poprawiona w repo, nazwie GitHub, katalogu lokalnym, package.json i dokumentacjach.
@@ -45,9 +48,10 @@ Plik tymczasowy (zostanie przeniesiony do docs/ lub usunięty po decyzji właśc
 - Czat P2P kopiuje link do schowka. Android/iOS mają Web Share API (`navigator.share`).
   **Rekomendacja:** gdy dostępne, użyć `navigator.share({ title: "ControlBalance zaproszenie", url })` zamiast tylko clipboard.
 
-### 2.9 "Dodaj do ekranu głównego" prompt
-- Brakuje obsługi `beforeinstallprompt` — można przechwycić event i pokazać własny przycisk „Zainstaluj PWA".
-- Obecnie użytkownik musi sam znaleźć opcję w menu przeglądarki.
+### 2.9 "Dodaj do ekranu głównego" prompt ✅ (wdrożone)
+- Dodano obsługę `beforeinstallprompt` w `app.js` oraz przycisk „Zainstaluj ControlBalance" w menu hamburgera.
+- Dla Safari/iOS pokazywana jest instrukcja: Udostępnij → Dodaj do ekranu głównego.
+- Wygenerowano kod QR `docs/assets/qr-install.png`, żeby tester mógł szybko otworzyć stronę na telefonie.
 
 ## 3. Wykorzystanie zasobów urządzenia — audyt
 
