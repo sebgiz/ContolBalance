@@ -205,23 +205,31 @@ przypisanej kolejności).
 
 ## AKTYWNY GOAL
 
-**Włączenie publicznej dystrybucji testowej przez GitHub Pages i
-stabilizacja czatu P2P do testów między urządzeniami.**
+**Stabilizacja czatu P2P i przetestowanie go między rzeczywistymi
+urządzeniami.**
 
-Właściciel zdecydował (2026-12-21): projekt potrzebuje jednego, działającego
-linku do testowania na różnych urządzeniach (telefon, laptop, różne systemy
-operacyjne). PWA jako jedna aplikacja webowa obsługuje wszystkie te platformy
-— nie ma osobnych wersji instalacyjnych. Pierwszy krok to GitHub Pages
-z folderu `app/`, co daje link HTTPS pod którym testerzy mogą otworzyć appkę
-i dodać ją do ekranu głównego. Po wdrożeniu dystrybucji: dokończenie
-stabilizacji czatu P2P (debug integracji przez UI + rzeczywisty test na dwóch
-urządzeniach). G5/G6/G10 pozostają wstrzymane zgodnie z wcześniejszymi
-decyzjami.
+Dystrybucja testowa jest gotowa: projekt jest publiczny i dostępny przez
+GitHub Pages pod `https://sebgiz.github.io/ContolBalance/`. Jest to jeden
+link dla wszystkich platform — Android, iOS, Windows, macOS, Linux.
+Tester otwiera link w przeglądarce, a przeglądarka oferuje „Dodaj do ekranu
+głównego" (PWA).
+
+Pozostało: zweryfikować, czy czat P2P działa w prawdziwym teście na dwóch
+urządzeniach (np. telefon + laptop) z własnym relaya WebSocket. Do tego
+wymagane jest uruchomienie `relay_server.js` na komputerze w dostępnej
+sieci i podanie jego adresu w ustawieniach czatu. Lokalne testy (dwie karty
+w tej samej przeglądarce + localhost:8765) przechodzą. Test CDN/ESM z
+jsDelivr na stronie GitHub Pages wymaga otwarcia UI w przeglądarce
+i potwierdzenia braku błędów ładowania modułu.
+
+G5/G6/G10 pozostają wstrzymane zgodnie z wcześniejszymi decyzjami.
+
+**Ostatnio zamknięty krok:** publiczna dystrybucja testowa przez GitHub
+Pages — ukończona 2026-12-21. Repo stało się publiczne, włączono Pages
+z folderu `app/`, dodano workflow `.github/workflows/deploy.yml`.
 
 **Poprzedni krok zamknięty (§7zi):** Przebudowa nawigacji — ikona Profilu
-w nagłówku + Dock dynamiczny — ukończona 2026-11-15. Właściciel odrzucił
-§7zh po trzecim podejściu; ostatecznie zaimplementowano stałą ikonę profilu
-w istniejącym nagłówku oraz `renderDock()` z zakotwiczonymi kontenerami.
+w nagłówku + Dock dynamiczny — ukończona 2026-11-15.
 
 **Poprzedni krok: ekran "Profil" jako realny kontener tożsamości (§7zh,
 po §7zg) — hero tożsamości (awatar+nazwa) NA GÓRZE własnego ekranu,
