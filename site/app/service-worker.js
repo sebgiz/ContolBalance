@@ -2,15 +2,17 @@
  * Service worker V1: cache-first dla assetów statycznych, offline-capable shell.
  * Dane użytkownika NIE przechodzą przez cache (żyją w IndexedDB, patrz datastore.js).
  */
-const CACHE_NAME = "control-balance-v32";
+const CACHE_NAME = "control-balance-v33";
 const APP_PREFIX = "/ControlBalance/app";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./onboarding.css",
   "./manifest.json",
   "./apple-touch-icon.png",
   "./src/app.js",
+  "./src/onboarding.js",
   "./src/datastore.js",
   "./src/timeline.js",
   "./src/sleep.js",

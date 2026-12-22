@@ -11,10 +11,8 @@
 
 ## Uwagi dla przyszłych sesji
 
-- Brak `.git/` został naprawiony w tej sesji — wykonano `git init`, utworzono prywatne repozytorium GitHub i wypchnięto pierwszy commit.
-- Zgodnie z decyzją właściciela (2026-12-21) kolejność pracy to:
-  1. testy domenowe,
-  2. modularność UI,
-  3. dokończenie i test czatu P2P,
-  4. analiza G5 (sync w chmurze) jako raport bez modyfikacji kodu.
-- Właściciel pozwolił na wprowadzenie Vite w trakcie modularności UI, ale tylko jeśli realnie uprości pracę i zostanie udokumentowane w źródłach prawdy.
+- Projekt znajduje się w `/projects/kod/ControlBalance` (przeniesiony z `_do_analizy/`).
+- Repozytorium GitHub: https://github.com/sebgiz/ControlBalance (publiczne).
+- Aktualny kierunek pracy (2026-12-22): **V2 foundation** — aplikacja ma wyglądać nowocześnie, być jasno komunikowana jako PWA instalowana z przeglądarki, i oferować onboarding przy pierwszym uruchomieniu.
+- GOAL V2.0 (UX + landing + onboarding + redesign) → V2.1 (modularność UI) → V2.2 (czat P2P) → V2.3 (analiza G5).
+- Logowanie, konta użytkowników i zaawansowane profile zdrowotne (dzieci, kobiety, anemia, otyłość) są w backlogu, poza aktywnym GOALem.

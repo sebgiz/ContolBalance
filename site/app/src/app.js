@@ -92,6 +92,7 @@ import {
 import { NUTRITION_SEED, findNutritionItem } from "./data/nutritionSeed.js";
 import { init as initDietView, render as renderDietView } from "./views/dietView.js";
 import { init as initBudgetView, render as renderBudgetView } from "./views/budgetView.js";
+import { initOnboarding, isOnboardingComplete } from "./onboarding.js";
 
 initDietView();
 initBudgetView();
@@ -2139,12 +2140,23 @@ Promise.all([
   migrateLegacyWorkState(),
   ensureDefaultProfile(allModules().map((m) => m.key)),
 ]).then(async () => {
-  await applyModuleVisibility();
-  await renderProfileScreen();
-  requestNotificationPermission();
-  renderToday();
-  renderReminders();
-  renderEscalationBanner();
+  if (!isOnboardingComplete()) {
+    await initOnboarding(allModules(), async () => {
+      await applyModuleVisibility();
+      await renderProfileScreen();
+      requestNotificationPermission();
+      renderToday();
+      renderReminders();
+      renderEscalationBanner();
+    });
+  } else {
+    await applyModuleVisibility();
+    await renderProfileScreen();
+    requestNotificationPermission();
+    renderToday();
+    renderReminders();
+    renderEscalationBanner();
+  }
 });
 setInterval(() => checkDueReminders(todayKey), 20000);
 setInterval(renderEscalationBanner, 20000);

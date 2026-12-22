@@ -14,6 +14,9 @@
   --alert: #C1554A;
   --track: #E7E3D8;
   --border: #E2DED3;
+  --accent: var(--dusk);
+  --hairline: var(--border);
+  --shadow: 0 10px 30px rgba(28, 32, 51, 0.08);
   --radius: 14px;
 
   /* ---- System typograficzny (2026-10-22, RESEARCH_NOTES §13) ----
