@@ -94,10 +94,10 @@ export async function connectThread(threadId, handlers) {
   }
 
   const room = joinRoom({ appId: APP_ID }, threadId);
-  const [sendMsg, getMsg] = room.makeAction("msg");
+  const action = room.makeAction("msg");
 
   pending.room = room;
-  pending.send = sendMsg;
+  pending.send = action.send;
   pending.status = "waiting";
   const entry = pending;
 
@@ -106,10 +106,10 @@ export async function connectThread(threadId, handlers) {
     handlers.onStatusChange?.(s);
   };
 
-  room.onPeerJoin(() => setStatus("connected"));
-  room.onPeerLeave(() => setStatus("waiting"));
+  room.onPeerJoin = () => setStatus("connected");
+  room.onPeerLeave = () => setStatus("waiting");
 
-  getMsg(async (text) => {
+  action.onMessage = async (text) => {
     const message = {
       id: genId(),
       threadId,
@@ -120,7 +120,7 @@ export async function connectThread(threadId, handlers) {
     await DataStore.saveChatMessage(message);
     await touchThread(threadId);
     handlers.onMessage?.(message);
-  });
+  };
 
   handlers.onStatusChange?.(entry.status);
   return entry;
