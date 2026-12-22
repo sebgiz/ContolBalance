@@ -2139,7 +2139,7 @@ setInterval(renderEscalationBanner, 20000);
 checkDueReminders(todayKey);
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("service-worker.js").catch(() => {});
+  navigator.serviceWorker.register("service-worker.js", { scope: "/ControlBalance/app/" }).catch(() => {});
 }
 
 // Otwarcie appki z linku zaproszenia (#chat=<kod>) → przełącz na widok czatu

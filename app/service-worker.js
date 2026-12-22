@@ -2,7 +2,8 @@
  * Service worker V1: cache-first dla assetów statycznych, offline-capable shell.
  * Dane użytkownika NIE przechodzą przez cache (żyją w IndexedDB, patrz datastore.js).
  */
-const CACHE_NAME = "control-balance-v30";
+const CACHE_NAME = "control-balance-v31";
+const APP_PREFIX = "/ControlBalance/app";
 const ASSETS = [
   "./",
   "./index.html",
@@ -93,7 +94,7 @@ self.addEventListener("notificationclick", (event) => {
         client.postMessage({ type: "cb:notification-action", reminderId, action });
         await client.focus();
       } else {
-        const opened = await clients.openWindow("./index.html");
+        const opened = await clients.openWindow(APP_PREFIX + "/index.html");
         if (opened) {
           // Nowo otwarta karta jeszcze nie słucha — poczekaj chwilę i wyślij.
           setTimeout(() => opened.postMessage({ type: "cb:notification-action", reminderId, action }), 1000);
