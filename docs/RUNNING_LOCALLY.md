@@ -36,7 +36,7 @@ dwuklik.
 ## Uruchomienie — ręcznie w terminalu
 
 ```
-cd /projects/kod/ControlBalance/app && (python3 -m http.server 8731 &) && sleep 1 && xdg-open http://localhost:8731
+cd /projects/kod/ControlBalance/site && (python3 -m http.server 8731 &) && sleep 1 && xdg-open http://localhost:8731/app/
 ```
 
 Zatrzymanie serwera (jeśli trzeba): `pkill -f "http.server 8731"`.
@@ -47,7 +47,7 @@ Service Worker cache'uje agresywnie (cache-first). Samo przeładowanie
 strony (F5) **często NIE wystarcza**, żeby zobaczyć nową wersję — trzeba:
 
 1. **Zamknąć całkowicie kartę/okno** z appką (nie tylko przeładować).
-2. Otworzyć `http://localhost:8731` od nowa.
+2. Otworzyć `http://localhost:8731/app/` od nowa.
 3. Jeśli dalej widać starą wersję: DevTools (F12) → Application →
    Service Workers → sprawdź czy jest wpis "waiting to activate", kliknij
    "skipWaiting"/"Update".

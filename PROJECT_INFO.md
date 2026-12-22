@@ -2,7 +2,8 @@
 
 - **Lokalizacja projektu:** `/projects/kod/ControlBalance/`
 - **Repozytorium GitHub:** https://github.com/sebgiz/ControlBalance
-- **GitHub Pages:** https://sebgiz.github.io/ControlBalance/
+- **Strona produktowa:** https://sebgiz.github.io/ControlBalance/  
+- **Aplikacja PWA:** https://sebgiz.github.io/ControlBalance/app/
 - **Utworzono:** 2026-12-21
 - **Cel:** Osobista PWA do balansu snu, aktywności, pracy, zadań, diety i budżetu.
 - **Branch główny:** `main`
