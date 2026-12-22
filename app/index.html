@@ -586,6 +586,17 @@
           <button id="btn-join-thread" class="accent">Dołącz</button>
         </div>
 
+        <h2 class="block-title">Relay czatu</h2>
+        <div class="risk-note">
+          Czat wymaga wspólnego relaya WebSocket. Domyślnie używany jest
+          lokalny adres <code>ws://localhost:8765</code> — wymaga uruchomienia
+          własnego relaya lub dostępu do relaya w tej samej sieci.
+        </div>
+        <div class="inline-form">
+          <input id="chat-relay-urls" type="text" placeholder="ws://localhost:8765" style="flex:2" />
+          <button id="btn-save-chat-relay" class="accent">Zapisz</button>
+        </div>
+
         <h2 class="block-title">Twoje czaty</h2>
         <div class="list" id="chat-thread-list"></div>
       </div>

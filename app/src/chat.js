@@ -1,20 +1,19 @@
 /**
  * Czat testerski P2P (G9) — patrz ARCHITECTURE_MANIFEST.md §7e, RESEARCH_NOTES.md §4.
  *
- * Biblioteka: Trystero (MIT), strategia "nostr" (sygnalizacja WebRTC przez
- * publiczną sieć przekaźników Nostr, bez własnego serwera). Trystero jest
- * ładowane bezpośrednio z CDN jako ES Module z przypiętą wersją — projekt
- * nie ma kroku budowania (vanilla ES modules), więc to jest zgodny z
- * architekturą sposób użycia biblioteki zewnętrznej. Wersja przypięta:
- * 0.26.0 (data decyzji: 2026-10-20). Jeśli trzeba będzie podbić wersję,
- * zmienić TYLKO stałą TRYSTERO_URL poniżej.
+ * Biblioteka: Trystero (MIT), strategia "ws-relay" (sygnalizacja WebRTC przez
+ * własny lub użytkownika relay WebSocket). Trystero jest ładowane bezpośrednio
+ * z CDN jako ES Module z przypiętą wersją — projekt nie ma kroku budowania
+ * (vanilla ES modules), więc to jest zgodny z architekturą sposób użycia
+ * biblioteki zewnętrznej. Wersja przypięta: 0.26.0. Jeśli trzeba będzie podbić
+ * wersję, zmień TYLKO stałą TRYSTERO_URL poniżej.
  *
  * KLUCZOWY INVARIANT (wymóg właściciela): treść wiadomości NIGDY nie
- * przechodzi przez żaden serwer administracji aplikacji. Sygnalizacja
- * Nostr przenosi wyłącznie dane potrzebne do nawiązania bezpośredniego
- * połączenia WebRTC (szyfrowanego end-to-end przez sam WebRTC/DTLS);
- * treść wiadomości płynie tylko tym bezpośrednim kanałem urządzenie-do-
- * urządzenia i jest zapisywana WYŁĄCZNIE lokalnie przez DataStore.
+ * przechodzi przez żaden serwer administracji aplikacji. Sygnalizacja relaya
+ * WS przenosi wyłącznie dane potrzebne do nawiązania bezpośredniego połączenia
+ * WebRTC (szyfrowanego end-to-end przez sam WebRTC/DTLS); treść wiadomości
+ * płynie tylko tym bezpośrednim kanałem urządzenie-do-urządzenia i jest
+ * zapisywana WYŁĄCZNIE lokalnie przez DataStore.
  *
  * Uwaga implementacyjna: moduł Trystero jest importowany LENIWIE (dynamiczny
  * import() dopiero przy pierwszej próbie połączenia), nie statycznie na
@@ -25,9 +24,18 @@
  */
 import { DataStore, genId } from "./datastore.js";
 
-const TRYSTERO_URL = "https://cdn.jsdelivr.net/npm/@trystero-p2p/nostr@0.26.0/+esm";
+const TRYSTERO_URL = "https://cdn.jsdelivr.net/npm/@trystero-p2p/ws-relay@0.26.0/+esm";
 const APP_ID = "control-balance-chat-v1";
 const CONSENT_KEY = "chatConsentAccepted";
+const RELAY_URLS_KEY = "chatRelayUrls";
+
+/** Domyślny adres lokalnego relaya WS. Publiczne relaye Nostr są w praktyce
+ * nieregularne i często blokują headless/testowe połączenia, dlatego V1
+ * korzysta z lokalnego relaya @trystero-p2p/ws-relay (domyślnie
+ * ws://localhost:8765). Użytkownik może nadpisać listę w ustawieniach; bez
+ * własnego relaya czat działa tylko między urządzeniami w tej samej sieci /
+ * z dostępem do wspólnego relaya. */
+const DEFAULT_RELAY_URLS = ["ws://localhost:8765"];
 
 /** @type {Map<string, { room: any, send: Function, status: string }>} */
 const activeRooms = new Map();
@@ -36,6 +44,16 @@ let trysteroModulePromise = null;
 function loadTrystero() {
   if (!trysteroModulePromise) trysteroModulePromise = import(/* webpackIgnore: true */ TRYSTERO_URL);
   return trysteroModulePromise;
+}
+
+export async function getRelayUrls() {
+  const saved = await DataStore.getSetting(RELAY_URLS_KEY);
+  if (Array.isArray(saved) && saved.length) return saved;
+  return DEFAULT_RELAY_URLS;
+}
+
+export async function setRelayUrls(urls) {
+  await DataStore.setSetting(RELAY_URLS_KEY, urls);
 }
 
 export async function isConsentAccepted() {
@@ -93,7 +111,8 @@ export async function connectThread(threadId, handlers) {
     throw new Error("Nie udało się załadować modułu czatu (brak internetu lub CDN niedostępny): " + err.message);
   }
 
-  const room = joinRoom({ appId: APP_ID }, threadId);
+  const relayUrls = await getRelayUrls();
+  const room = joinRoom({ appId: APP_ID, relayConfig: { urls: relayUrls, redundancy: relayUrls.length } }, threadId);
   const action = room.makeAction("msg");
 
   pending.room = room;

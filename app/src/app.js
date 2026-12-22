@@ -68,6 +68,8 @@ import {
   sendMessage as sendChatMessage,
   threadStatus,
   inviteLink,
+  getRelayUrls,
+  setRelayUrls,
 } from "./chat.js";
 import { WHO5_QUESTIONS, WHO5_SCALE, isoWeekKey, getCheckinForWeek, saveWeeklyCheckin, recentCheckins } from "./wellbeing.js";
 import {
@@ -1807,6 +1809,24 @@ document.getElementById("btn-join-thread").addEventListener("click", async () =>
 });
 
 document.getElementById("btn-back-to-threads").addEventListener("click", closeThread);
+
+(async function initChatRelayInput() {
+  const input = document.getElementById("chat-relay-urls");
+  if (!input) return;
+  input.value = (await getRelayUrls()).join(", ");
+  document.getElementById("btn-save-chat-relay").addEventListener("click", async () => {
+    const urls = input.value
+      .split(/[,\s]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!urls.length) {
+      window.alert("Podaj przynajmniej jeden adres relaya.");
+      return;
+    }
+    await setRelayUrls(urls);
+    window.alert("Zapisano adresy relaya. Ponownie otwórz czat, aby użyć nowych ustawień.");
+  });
+})();
 
 async function handleSendChatMessage() {
   const input = document.getElementById("chat-message-input");
