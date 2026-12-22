@@ -205,27 +205,23 @@ przypisanej kolejności).
 
 ## AKTYWNY GOAL
 
-**Brak — przebudowa nawigacji: ikona Profilu w nagłówku + Dock
-dynamiczny (§7zi, po trzecim odrzuceniu §7zh) ukończona. OWNER GATE —
-czeka na decyzję właściciela.**
-Właściciel odrzucił §7zh po TRZECI raz ("Profil dalej nie jest osobnym
-kontenerem, a menu dalej zaśmiecone") i zaproponował dwa paski
-nawigacyjne (stały: Profil/Menu + wybrane kontenery, może ruchome jak
-na Macu). Faza teorii (RESEARCH_NOTES §23): iOS/macOS Dock to STAŁA
-pozycja + WYBIERANA zawartość (nie dwa ruchome paski); realne
-precedensy (Taskito/Frugalite: zakotwiczone krańce + wybierany środek);
-ostrzeżenie z case study Bloomberga (ręczne "Edit"/przeciąganie
-historycznie zawodzi). AskUserQuestion z rekomendacją — właściciel
-wybrał pełną przebudowę, z dopiskiem "możesz też coś ulepszyć, a nie
-tylko kopiować". Zaimplementowano: `#btn-profile-avatar` — stała ikona
-w ISTNIEJĄCYM nagłówku appki (REUSE, nie nowy pasek), zwierciadlane
-odbicie hamburgera; `renderDock()` w `app.js` — dolny bar renderowany
-na nowo przy każdej zmianie, Dziś/Plan zakotwiczone po lewej, Sklep po
-prawej, środek = do 2 modułów z własnym widokiem WŁĄCZONYCH w profilu
-(sortowane wg `CONTAINER_ORDER`, nadwyżka → drawer, bez trybu
-"Edit"/przeciągania — unika ryzyka z Bloomberga, bo mechanizm wyboru
-już istnieje w Sklepie). "Profil" usunięty z drawera (ma już ikonę w
-nagłówku) — drawer wraca do jednej, czystej roli (9 pozycji + Wygląd/Dane).
+**Włączenie publicznej dystrybucji testowej przez GitHub Pages i
+stabilizacja czatu P2P do testów między urządzeniami.**
+
+Właściciel zdecydował (2026-12-21): projekt potrzebuje jednego, działającego
+linku do testowania na różnych urządzeniach (telefon, laptop, różne systemy
+operacyjne). PWA jako jedna aplikacja webowa obsługuje wszystkie te platformy
+— nie ma osobnych wersji instalacyjnych. Pierwszy krok to GitHub Pages
+z folderu `app/`, co daje link HTTPS pod którym testerzy mogą otworzyć appkę
+i dodać ją do ekranu głównego. Po wdrożeniu dystrybucji: dokończenie
+stabilizacji czatu P2P (debug integracji przez UI + rzeczywisty test na dwóch
+urządzeniach). G5/G6/G10 pozostają wstrzymane zgodnie z wcześniejszymi
+decyzjami.
+
+**Poprzedni krok zamknięty (§7zi):** Przebudowa nawigacji — ikona Profilu
+w nagłówku + Dock dynamiczny — ukończona 2026-11-15. Właściciel odrzucił
+§7zh po trzecim podejściu; ostatecznie zaimplementowano stałą ikonę profilu
+w istniejącym nagłówku oraz `renderDock()` z zakotwiczonymi kontenerami.
 
 **Poprzedni krok: ekran "Profil" jako realny kontener tożsamości (§7zh,
 po §7zg) — hero tożsamości (awatar+nazwa) NA GÓRZE własnego ekranu,
