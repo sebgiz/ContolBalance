@@ -1784,25 +1784,34 @@ function closeThread() {
   renderChatThreadList();
 }
 
+async function shareInvite(link) {
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: "Zaproszenie do ControlBalance", text: "Dołącz do mnie w ControlBalance:", url: link });
+      return;
+    }
+  } catch (_) {
+    // Użytkownik anulował lub share nie jest dostępny — fallback do clipboard.
+  }
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(link);
+  }
+}
+
 document.getElementById("btn-create-invite").addEventListener("click", async () => {
   if (!(await maybeShowConsentOverlay())) return;
   const thread = await createThread();
   const link = inviteLink(thread.id);
   const display = document.getElementById("invite-display");
   display.hidden = false;
+  const sharedVia = navigator.share ? "udostępniony przez system" : "skopiowany do schowka";
   display.innerHTML = `
     Kod: <strong>${thread.id}</strong><br />
     Link: <code style="word-break:break-all">${link}</code><br />
     Wyślij ten kod lub link osobie, z którą chcesz czatować — niech wklei go w "Dołącz do czatu".
+    <div class="meta" style="margin-top:8px">📋 Link ${sharedVia}.</div>
   `;
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(link);
-      display.innerHTML += `<div class="meta" style="margin-top:8px">📋 Link skopiowany do schowka.</div>`;
-    } catch (_) {
-      // ignore
-    }
-  }
+  await shareInvite(link);
   await renderChatThreadList();
 });
 
@@ -1849,10 +1858,21 @@ async function handleSendChatMessage() {
     document.getElementById("chat-conv-status").textContent = `⚠️ ${err.message}`;
   }
 }
-document.getElementById("btn-send-message").addEventListener("click", handleSendChatMessage);
+document.getElementById("btn-send-message").addEventListener("click", async () => {
+  haptic(10);
+  await handleSendChatMessage();
+});
 document.getElementById("chat-message-input").addEventListener("keydown", (e) => {
   if (e.key === "Enter") handleSendChatMessage();
 });
+
+function haptic(pattern = 20) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(pattern);
+  } catch (_) {
+    // Vibration API niedostępny (iOS / uprawnienia / brakujące API).
+  }
+}
 
 // ---- Event listenery akcji ----
 document.getElementById("btn-sleep-toggle").addEventListener("click", async () => {
@@ -1861,6 +1881,7 @@ document.getElementById("btn-sleep-toggle").addEventListener("click", async () =
   } else {
     await startSleep();
   }
+  haptic(20);
   renderToday();
 });
 
@@ -1870,6 +1891,7 @@ document.getElementById("btn-work-toggle").addEventListener("click", async () =>
   } else {
     await startWork();
   }
+  haptic(20);
   renderToday();
 });
 
