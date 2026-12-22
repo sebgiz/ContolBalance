@@ -1787,13 +1787,22 @@ function closeThread() {
 document.getElementById("btn-create-invite").addEventListener("click", async () => {
   if (!(await maybeShowConsentOverlay())) return;
   const thread = await createThread();
+  const link = inviteLink(thread.id);
   const display = document.getElementById("invite-display");
   display.hidden = false;
   display.innerHTML = `
     Kod: <strong>${thread.id}</strong><br />
-    Link: <code style="word-break:break-all">${inviteLink(thread.id)}</code><br />
+    Link: <code style="word-break:break-all">${link}</code><br />
     Wyślij ten kod lub link osobie, z którą chcesz czatować — niech wklei go w "Dołącz do czatu".
   `;
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(link);
+      display.innerHTML += `<div class="meta" style="margin-top:8px">📋 Link skopiowany do schowka.</div>`;
+    } catch (_) {
+      // ignore
+    }
+  }
   await renderChatThreadList();
 });
 
@@ -1805,7 +1814,7 @@ document.getElementById("btn-join-thread").addEventListener("click", async () =>
   const thread = await joinThread(code);
   input.value = "";
   await renderChatThreadList();
-  openThread(thread.id, thread.label);
+  await openThread(thread.id, thread.label);
 });
 
 document.getElementById("btn-back-to-threads").addEventListener("click", closeThread);
