@@ -2082,6 +2082,41 @@ document.getElementById("import-backup-file").addEventListener("change", async (
   }
 });
 
+// ---- Instalacja PWA ----
+let deferredInstallPrompt = null;
+const installRow = document.getElementById("pwa-install-row");
+const installHint = document.getElementById("pwa-install-hint");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (installRow) installRow.hidden = false;
+  if (installHint) installHint.style.display = "block";
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  if (installRow) installRow.hidden = true;
+});
+
+if (installHint) {
+  // Safari/Firefox nie wywołują beforeinstallprompt — pokaż krótką instrukcję.
+  installHint.style.display = "block";
+}
+
+document.getElementById("btn-install-pwa").addEventListener("click", async () => {
+  if (!deferredInstallPrompt) {
+    window.alert("Twoja przeglądarka nie pokazuje tutaj instalacji. Na iPhone/iPadzie: Udostępnij → Dodaj do ekranu głównego.");
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  const { outcome } = await deferredInstallPrompt.userChoice;
+  if (outcome === "accepted") {
+    deferredInstallPrompt = null;
+    if (installRow) installRow.hidden = true;
+  }
+});
+
 // ---- Inicjalizacja ----
 // Migracja jednorazowa PRZED pierwszym renderem (naprawa inwariantu #1,
 // 2026-11-14) — jeśli ktoś ma w toku liczony sen/pracę w starym
