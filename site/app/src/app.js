@@ -2086,12 +2086,23 @@ document.getElementById("import-backup-file").addEventListener("change", async (
 let deferredInstallPrompt = null;
 const installRow = document.getElementById("pwa-install-row");
 const installHint = document.getElementById("pwa-install-hint");
+const installBtn = document.getElementById("btn-install-pwa");
+
+function showInstallHint() {
+  if (installHint) installHint.style.display = "block";
+}
+
+function isStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches ||
+         navigator.standalone === true ||
+         document.referrer.startsWith("android-app://");
+}
 
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
   if (installRow) installRow.hidden = false;
-  if (installHint) installHint.style.display = "block";
+  showInstallHint();
 });
 
 window.addEventListener("appinstalled", () => {
@@ -2099,23 +2110,24 @@ window.addEventListener("appinstalled", () => {
   if (installRow) installRow.hidden = true;
 });
 
-if (installHint) {
-  // Safari/Firefox nie wywołują beforeinstallprompt — pokaż krótką instrukcję.
-  installHint.style.display = "block";
+if (installHint && !isStandalone()) {
+  showInstallHint();
 }
 
-document.getElementById("btn-install-pwa").addEventListener("click", async () => {
-  if (!deferredInstallPrompt) {
-    window.alert("Twoja przeglądarka nie pokazuje tutaj instalacji. Na iPhone/iPadzie: Udostępnij → Dodaj do ekranu głównego.");
-    return;
-  }
-  deferredInstallPrompt.prompt();
-  const { outcome } = await deferredInstallPrompt.userChoice;
-  if (outcome === "accepted") {
-    deferredInstallPrompt = null;
-    if (installRow) installRow.hidden = true;
-  }
-});
+if (installBtn) {
+  installBtn.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) {
+      window.alert("Twoja przeglądarka nie pokazuje tutaj instalacji.\n\nAndroid/Chrome: menu → Dodaj do ekranu głównego.\niPhone/iPad: Udostępnij → Dodaj do ekranu głównego.\nKomputer: ikona instalacji obok paska adresu.");
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === "accepted") {
+      deferredInstallPrompt = null;
+      if (installRow) installRow.hidden = true;
+    }
+  });
+}
 
 // ---- Inicjalizacja ----
 // Migracja jednorazowa PRZED pierwszym renderem (naprawa inwariantu #1,
@@ -2139,7 +2151,7 @@ setInterval(renderEscalationBanner, 20000);
 checkDueReminders(todayKey);
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("service-worker.js", { scope: "/ControlBalance/app/" }).catch(() => {});
+  navigator.serviceWorker.register("service-worker.js", { scope: "/ControlBalance/app" }).catch(() => {});
 }
 
 // Otwarcie appki z linku zaproszenia (#chat=<kod>) → przełącz na widok czatu
