@@ -31,7 +31,7 @@
   --text-micro: 11px;    --text-micro-lh: 1.25;    /* najmniejsze dopuszczalne — odznaki, eyebrow */
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html, body {
   margin: 0;
@@ -39,6 +39,7 @@ html, body {
   background: var(--bg);
   color: var(--ink);
   font-family: 'Inter', system-ui, sans-serif;
+  overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
   /* Cyfry o stałej szerokości wszędzie — czasy/czasy trwania/statystyki
      nie "skaczą" przy zmianie wartości (Inter wspiera tnum natywnie).
