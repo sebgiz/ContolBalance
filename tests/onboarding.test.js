@@ -4,9 +4,9 @@ import {
   markOnboardingComplete,
   resetOnboarding,
   initOnboarding,
-} from "../site/app/src/onboarding.js";
-import { DataStore } from "../site/app/src/datastore.js";
-import { activeProfile } from "../site/app/src/profiles.js";
+} from "../app/src/onboarding.js";
+import { DataStore } from "../app/src/datastore.js";
+import { activeProfile } from "../app/src/profiles.js";
 
 const FAKE_MODULES = [
   { key: "sleep", label: "Sen", container: "dock" },

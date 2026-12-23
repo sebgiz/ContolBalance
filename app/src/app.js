@@ -2099,6 +2099,11 @@ let deferredInstallPrompt = null;
 const installRow = document.getElementById("pwa-install-row");
 const installHint = document.getElementById("pwa-install-hint");
 const installBtn = document.getElementById("btn-install-pwa");
+const installBanner = document.getElementById("pwa-install-banner");
+const installBannerBtn = document.getElementById("btn-install-pwa-banner");
+const dismissBannerBtn = document.getElementById("btn-dismiss-pwa-banner");
+const installInstructions = document.getElementById("pwa-install-instructions");
+const installInstructionsText = document.getElementById("pwa-install-instructions-text");
 
 function showInstallHint() {
   if (installHint) installHint.style.display = "block";
@@ -2110,35 +2115,100 @@ function isStandalone() {
          document.referrer.startsWith("android-app://");
 }
 
+function isInAppBrowser() {
+  // Heurystyka wykrywająca WebView / wbudowaną przeglądarkę skanera QR.
+  const ua = navigator.userAgent || "";
+  const wk = (window.webkit && window.webkit.messageHandlers) || false;
+  return (
+    /FBAN|FBAV|Instagram|Line|Twitter|WhatsApp|WeChat/i.test(ua) ||
+    (/wv/.test(ua) && !/Chrome/.test(ua)) ||
+    (/Version\/\d+\.\d+.*Safari/.test(ua) && !/Chrome/.test(ua) && !wk) ||
+    (typeof window.Android !== "undefined") ||
+    (window.location.hash === "#inapp")
+  );
+}
+
+function getPlatformInstallInstructions() {
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/.test(ua)) {
+    return "Na iPhone/iPadzie: stuknij <strong>Udostępnij</strong> poniżej, a następnie <strong>Dodaj do ekranu głównego</strong>.";
+  }
+  if (/Android/.test(ua)) {
+    return "Na Androidzie: stuknij menu przeglądarki (⋮) i wybierz <strong>Dodaj do ekranu głównego</strong> lub <strong>Zainstaluj aplikację</strong>.";
+  }
+  return "W przeglądarce na komputerze: kliknij ikonę instalacji obok paska adresu.";
+}
+
+function showInstallBanner() {
+  if (!installBanner || isStandalone()) return;
+  installBanner.hidden = false;
+  if (installInstructions && isInAppBrowser()) {
+    installInstructions.hidden = false;
+    installInstructionsText.innerHTML =
+      "Otwórz tę stronę w Chrome lub Safari, żeby móc zainstalować. " +
+      getPlatformInstallInstructions();
+  }
+}
+
+function hideInstallBanner() {
+  if (installBanner) installBanner.hidden = true;
+  if (installInstructions) installInstructions.hidden = true;
+  try { localStorage.setItem("cb:pwaBannerDismissed", "1"); } catch (_) {}
+}
+
+function wasBannerDismissed() {
+  try { return localStorage.getItem("cb:pwaBannerDismissed") === "1"; } catch (_) { return false; }
+}
+
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
   if (installRow) installRow.hidden = false;
   showInstallHint();
+  showInstallBanner();
 });
 
 window.addEventListener("appinstalled", () => {
   deferredInstallPrompt = null;
   if (installRow) installRow.hidden = true;
+  hideInstallBanner();
 });
 
 if (installHint && !isStandalone()) {
   showInstallHint();
 }
 
-if (installBtn) {
-  installBtn.addEventListener("click", async () => {
-    if (!deferredInstallPrompt) {
-      window.alert("Twoja przeglądarka nie pokazuje tutaj instalacji.\n\nAndroid/Chrome: menu → Dodaj do ekranu głównego.\niPhone/iPad: Udostępnij → Dodaj do ekranu głównego.\nKomputer: ikona instalacji obok paska adresu.");
-      return;
+async function triggerInstall() {
+  if (isInAppBrowser()) {
+    window.alert("Aby zainstalować ControlBalance, otwórz tę stronę w Chrome (Android) lub Safari (iPhone/iPad).");
+    return;
+  }
+  if (!deferredInstallPrompt) {
+    if (installInstructions) {
+      installInstructions.hidden = false;
+      installInstructionsText.innerHTML = getPlatformInstallInstructions();
+    } else {
+      window.alert(getPlatformInstallInstructions().replace(/<[^>]+>/g, ""));
     }
-    deferredInstallPrompt.prompt();
-    const { outcome } = await deferredInstallPrompt.userChoice;
-    if (outcome === "accepted") {
-      deferredInstallPrompt = null;
-      if (installRow) installRow.hidden = true;
-    }
-  });
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  const { outcome } = await deferredInstallPrompt.userChoice;
+  if (outcome === "accepted") {
+    deferredInstallPrompt = null;
+    if (installRow) installRow.hidden = true;
+    hideInstallBanner();
+  }
+}
+
+if (installBtn) installBtn.addEventListener("click", triggerInstall);
+if (installBannerBtn) installBannerBtn.addEventListener("click", triggerInstall);
+if (dismissBannerBtn) dismissBannerBtn.addEventListener("click", hideInstallBanner);
+
+// Safari/Firefox nie wywołują beforeinstallprompt — pokaż banner od razu,
+// jeśli użytkownik nie jest w standalone i nie zamknął go wcześniej.
+if (!isStandalone() && !wasBannerDismissed() && !installBanner?.hidden === false) {
+  showInstallBanner();
 }
 
 // ---- Inicjalizacja ----
