@@ -81,6 +81,8 @@ zarchiwizowana w `docs/ROADMAP_HISTORY.md`.
 | Data | Krok | Wynik |
 |------|------|-------|
 | 2026-12-22 | Archiwizacja V1 ROADMAP.md | Nowy ROADMAP.md z GOAL V2.0 jako aktywnym celem |
+| 2026-12-22 | V2.0.1 + V2.0.2 | Landing page wyjaśnia PWA + onboarding wizard z profilem, celami i modułami |
+| 2026-12-22 | V2.0.3 | Redesign ekranu Dziś: hero card, quick actions bar, today cards |
 
 ---
 
