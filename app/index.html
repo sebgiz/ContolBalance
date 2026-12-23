@@ -652,5 +652,16 @@
        Trystero w G9. Globalna zmienna: window.rrule.RRule -->
   <script src="https://cdn.jsdelivr.net/npm/rrule@2.8.1/dist/es5/rrule.min.js"></script>
   <script type="module" src="src/app.js"></script>
+  <script>
+    // Rejestracja Service Workera — wymagana do działania PWA offline i
+    // możliwości instalacji "Dodaj do ekranu głównego".
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("service-worker.js").catch((err) => {
+          console.warn("Nie udało się zarejestrować Service Workera:", err);
+        });
+      });
+    }
+  </script>
 </body>
 </html>

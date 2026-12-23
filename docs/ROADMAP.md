@@ -39,10 +39,18 @@ Realizacja: **GOAL V2.0** (UX + onboarding + redesign) → **GOAL V2.1** (dokoń
 - Sticky nagłówek z datą i avatarem profilu.
 - Szybkie akcje "Dodaj sen", "Dodaj posiłek", "Dodaj wydatek" z głównego ekranu.
 
-### V2.0.4 — Weryfikacja PWA na telefonie
-- `manifest.json` i Service Worker są poprawne.
-- Przetestowanie instalacji w przeglądarce mobilnej.
-- Wyczyszczenie ekranów o błędach instalacji.
+### V2.0.4 — Naprawa PWA: instalacja + offline
+- **Problem odkryty przy testach QR (2026-12-23):** aplikacja wyglądała jak demo
+  serwowane z GitHub Pages, ponieważ Service Worker nie był rejestrowany w
+  `app/index.html`. Bez rejestracji SW przeglądarka nie oferuje „Dodaj do ekranu
+  głównego”, a aplikacja nie działa offline.
+- Rejestracja `service-worker.js` w `app/index.html`.
+- Manifest PWA dla landing page (`site/manifest.json`) ze `start_url: ./app/`,
+  żeby użytkownik dodający landing page do ekranu głównego trafiał do appki.
+- QR kod prowadzi bezpośrednio do `/app/` (nie do landing page).
+- Po zmianach: Service Worker aktywowany, manifest poprawny, wymagane ikony 192px
+  i 512px obecne. Ostateczna weryfikacja promptu instalacji wymaga HTTPS +
+  przeglądarki mobilnej (lokalnie Chrome nie pokazuje promptu bez HTTPS).
 
 ---
 
@@ -83,6 +91,7 @@ zarchiwizowana w `docs/ROADMAP_HISTORY.md`.
 | 2026-12-22 | Archiwizacja V1 ROADMAP.md | Nowy ROADMAP.md z GOAL V2.0 jako aktywnym celem |
 | 2026-12-22 | V2.0.1 + V2.0.2 | Landing page wyjaśnia PWA + onboarding wizard z profilem, celami i modułami |
 | 2026-12-22 | V2.0.3 | Redesign ekranu Dziś: hero card, quick actions bar, today cards |
+| 2026-12-23 | V2.0.4 | Naprawa PWA: rejestracja Service Workera, manifest landing page, QR do /app/ |
 
 ---
 
