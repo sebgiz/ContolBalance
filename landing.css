@@ -81,7 +81,14 @@ a { color: var(--dusk); }
 }
 
 .meta {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin-top: 10px;
+  margin-bottom: 18px;
+}
+
+.meta-small {
+  font-size: 0.85rem;
   color: var(--muted);
   margin-top: 14px;
 }
