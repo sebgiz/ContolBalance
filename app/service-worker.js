@@ -2,9 +2,8 @@
  * Service worker V1: cache-first dla assetów statycznych, offline-capable shell.
  * Dane użytkownika NIE przechodzą przez cache (żyją w IndexedDB, patrz datastore.js).
  */
-const CACHE_NAME = "control-balance-v34";
+const CACHE_NAME = "control-balance-v35";
 const ASSETS = [
-  "./",
   "./index.html",
   "./styles.css",
   "./onboarding.css",
