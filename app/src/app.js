@@ -2128,10 +2128,17 @@ function isInAppBrowser() {
   );
 }
 
+function isSamsungBrowser() {
+  return /SamsungBrowser/.test(navigator.userAgent || "");
+}
+
 function getPlatformInstallInstructions() {
   const ua = navigator.userAgent || "";
   if (/iPhone|iPad|iPod/.test(ua)) {
     return "Na iPhone/iPadzie: stuknij <strong>Udostępnij</strong> poniżej, a następnie <strong>Dodaj do ekranu głównego</strong>.";
+  }
+  if (isSamsungBrowser()) {
+    return "W Samsung Internet: stuknij <strong>⋮</strong> (menu) → <strong>Dodaj stronę do ekranu głównego</strong> lub <strong>Zainstaluj aplikację</strong>.";
   }
   if (/Android/.test(ua)) {
     return "Na Androidzie: stuknij menu przeglądarki (⋮) i wybierz <strong>Dodaj do ekranu głównego</strong> lub <strong>Zainstaluj aplikację</strong>.";
