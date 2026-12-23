@@ -21,6 +21,8 @@
 
   /* ---- Banner instalacji PWA ---- */
 .pwa-install-banner {
+  position: relative;
+  z-index: 1001;
   display: flex;
   align-items: center;
   gap: 12px;

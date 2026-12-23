@@ -2096,18 +2096,12 @@ document.getElementById("import-backup-file").addEventListener("change", async (
 
 // ---- Instalacja PWA ----
 let deferredInstallPrompt = null;
-const installRow = document.getElementById("pwa-install-row");
-const installHint = document.getElementById("pwa-install-hint");
-const installBtn = document.getElementById("btn-install-pwa");
+let installPromptConsumed = false;
 const installBanner = document.getElementById("pwa-install-banner");
 const installBannerBtn = document.getElementById("btn-install-pwa-banner");
 const dismissBannerBtn = document.getElementById("btn-dismiss-pwa-banner");
 const installInstructions = document.getElementById("pwa-install-instructions");
 const installInstructionsText = document.getElementById("pwa-install-instructions-text");
-
-function showInstallHint() {
-  if (installHint) installHint.style.display = "block";
-}
 
 function isStandalone() {
   return window.matchMedia("(display-mode: standalone)").matches ||
@@ -2146,17 +2140,6 @@ function getPlatformInstallInstructions() {
   return "W przeglądarce na komputerze: kliknij ikonę instalacji obok paska adresu.";
 }
 
-function showInstallBanner() {
-  if (!installBanner || isStandalone()) return;
-  installBanner.hidden = false;
-  if (installInstructions && isInAppBrowser()) {
-    installInstructions.hidden = false;
-    installInstructionsText.innerHTML =
-      "Otwórz tę stronę w Chrome lub Safari, żeby móc zainstalować. " +
-      getPlatformInstallInstructions();
-  }
-}
-
 function hideInstallBanner() {
   if (installBanner) installBanner.hidden = true;
   if (installInstructions) installInstructions.hidden = true;
@@ -2167,53 +2150,70 @@ function wasBannerDismissed() {
   try { return localStorage.getItem("cb:pwaBannerDismissed") === "1"; } catch (_) { return false; }
 }
 
+function showInstallBanner() {
+  if (!installBanner || isStandalone() || wasBannerDismissed()) return;
+  installBanner.hidden = false;
+  if (installInstructions) {
+    installInstructions.hidden = false;
+    installInstructionsText.innerHTML = getPlatformInstallInstructions();
+  }
+  // Banner ma być widoczny nad onboardingiem — upewniamy się, że DOM jest przed overlayem.
+  const overlay = document.querySelector(".onboarding-overlay");
+  if (overlay && overlay.parentNode && installBanner.parentNode !== overlay.parentNode) {
+    overlay.parentNode.insertBefore(installBanner, overlay);
+  }
+}
+
 window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
+  // Nie blokujemy już promptu — Chrome/Samsung i tak wymaga gestu użytkownika.
+  // Zamiast tego zachowujemy referencję i pokazujemy nasz banner.
   deferredInstallPrompt = e;
-  if (installRow) installRow.hidden = false;
-  showInstallHint();
   showInstallBanner();
 });
 
 window.addEventListener("appinstalled", () => {
   deferredInstallPrompt = null;
-  if (installRow) installRow.hidden = true;
+  installPromptConsumed = true;
   hideInstallBanner();
 });
 
-if (installHint && !isStandalone()) {
-  showInstallHint();
-}
-
 async function triggerInstall() {
   if (isInAppBrowser()) {
-    window.alert("Aby zainstalować ControlBalance, otwórz tę stronę w Chrome (Android) lub Safari (iPhone/iPad).");
+    if (installInstructions) {
+      installInstructions.hidden = false;
+      installInstructionsText.innerHTML =
+        "Aby zainstalować, otwórz tę stronę w Chrome (Android) lub Safari (iPhone/iPad). " +
+        getPlatformInstallInstructions();
+    } else {
+      window.alert("Aby zainstalować ControlBalance, otwórz tę stronę w Chrome lub Safari.");
+    }
     return;
   }
   if (!deferredInstallPrompt) {
     if (installInstructions) {
       installInstructions.hidden = false;
       installInstructionsText.innerHTML = getPlatformInstallInstructions();
-    } else {
-      window.alert(getPlatformInstallInstructions().replace(/<[^>]+>/g, ""));
     }
     return;
   }
-  deferredInstallPrompt.prompt();
-  const { outcome } = await deferredInstallPrompt.userChoice;
-  if (outcome === "accepted") {
+  try {
+    await deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === "accepted") {
+      installPromptConsumed = true;
+      hideInstallBanner();
+    }
     deferredInstallPrompt = null;
-    if (installRow) installRow.hidden = true;
-    hideInstallBanner();
+  } catch (err) {
+    console.warn("Błąd promptu instalacji:", err);
+    deferredInstallPrompt = null;
   }
 }
 
-if (installBtn) installBtn.addEventListener("click", triggerInstall);
 if (installBannerBtn) installBannerBtn.addEventListener("click", triggerInstall);
 if (dismissBannerBtn) dismissBannerBtn.addEventListener("click", hideInstallBanner);
 
-// Safari/Firefox nie wywołują beforeinstallprompt — pokaż banner od razu,
-// jeśli użytkownik nie jest w standalone i nie zamknął go wcześniej.
+// Safari/Firefox nie wywołują beforeinstallprompt — pokazujemy instrukcję od razu.
 if (!isStandalone() && !wasBannerDismissed()) {
   showInstallBanner();
 }

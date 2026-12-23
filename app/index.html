@@ -694,7 +694,7 @@
     // możliwości instalacji "Dodaj do ekranu głównego".
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("service-worker.js").catch((err) => {
+        navigator.serviceWorker.register("service-worker.js", { scope: "./" }).catch((err) => {
           console.warn("Nie udało się zarejestrować Service Workera:", err);
         });
       });
