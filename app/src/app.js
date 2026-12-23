@@ -2207,7 +2207,7 @@ if (dismissBannerBtn) dismissBannerBtn.addEventListener("click", hideInstallBann
 
 // Safari/Firefox nie wywołują beforeinstallprompt — pokaż banner od razu,
 // jeśli użytkownik nie jest w standalone i nie zamknął go wcześniej.
-if (!isStandalone() && !wasBannerDismissed() && !installBanner?.hidden === false) {
+if (!isStandalone() && !wasBannerDismissed()) {
   showInstallBanner();
 }
 
