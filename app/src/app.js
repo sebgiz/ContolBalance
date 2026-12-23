@@ -92,6 +92,7 @@ import {
 import { NUTRITION_SEED, findNutritionItem } from "./data/nutritionSeed.js";
 import { init as initDietView, render as renderDietView } from "./views/dietView.js";
 import { init as initBudgetView, render as renderBudgetView } from "./views/budgetView.js";
+import { initOnboarding, isOnboardingComplete } from "./onboarding.js";
 
 initDietView();
 initBudgetView();
@@ -538,29 +539,35 @@ async function renderToday() {
   else if (stats.mealGapWarning) mealsSub.textContent = "długa przerwa między posiłkami";
   else mealsSub.textContent = " ";
 
+  // Hero card
+  const todayHeroDate = document.getElementById("today-hero-date");
+  if (todayHeroDate) {
+    todayHeroDate.textContent = new Date().toLocaleDateString("pl-PL", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
+  }
+  const heroBalance = document.getElementById("today-hero-balance");
+  if (heroBalance) {
+    const parts = [];
+    if (stats.sleepHours != null) parts.push(`${stats.sleepHours}h snu`);
+    parts.push(`${formatHoursMin(stats.activityMin)} aktywności`);
+    parts.push(`${formatHoursMin(stats.workMin)} pracy`);
+    heroBalance.textContent = parts.join(" · ");
+  }
+
   renderTodaySchedule(blocks, day, date);
 
   const sleepBtn = document.getElementById("btn-sleep-toggle");
-  if (await isSleepRunning()) {
-    sleepBtn.textContent = "Zakończ sen";
-    sleepBtn.classList.add("running");
-    sleepBtn.classList.remove("primary");
-  } else {
-    sleepBtn.textContent = "Rozpocznij sen";
-    sleepBtn.classList.remove("running");
-    sleepBtn.classList.add("primary");
-  }
+  const sleepRunning = await isSleepRunning();
+  sleepBtn.classList.toggle("running", sleepRunning);
+  document.getElementById("qa-sleep-label").textContent = sleepRunning ? "Zakończ sen" : "Rozpocznij sen";
 
   const workBtn = document.getElementById("btn-work-toggle");
-  if (await isWorkRunning()) {
-    workBtn.textContent = `Zakończ pracę (${await activeWorkLabel()})`;
-    workBtn.classList.add("running");
-    workBtn.classList.remove("primary");
-  } else {
-    workBtn.textContent = "Rozpocznij pracę";
-    workBtn.classList.remove("running");
-    workBtn.classList.add("primary");
-  }
+  const workRunning = await isWorkRunning();
+  workBtn.classList.toggle("running", workRunning);
+  document.getElementById("qa-work-label").textContent = workRunning ? "Zakończ pracę" : "Rozpocznij pracę";
 
   const list = document.getElementById("activity-list");
   list.innerHTML = "";
@@ -780,6 +787,11 @@ async function renderNowNext(blocks, day, date, rejectedIds = new Set()) {
 document.getElementById("btn-add-meal").addEventListener("click", async () => {
   await addActivity(MEAL_TYPE_KEY, 15);
   renderToday();
+});
+
+document.getElementById("btn-add-expense").addEventListener("click", () => {
+  switchToView("view-budget");
+  haptic(20);
 });
 
 // ---- Harmonogram: zakładka "Plan" ----
@@ -2139,20 +2151,31 @@ Promise.all([
   migrateLegacyWorkState(),
   ensureDefaultProfile(allModules().map((m) => m.key)),
 ]).then(async () => {
-  await applyModuleVisibility();
-  await renderProfileScreen();
-  requestNotificationPermission();
-  renderToday();
-  renderReminders();
-  renderEscalationBanner();
+  if (!isOnboardingComplete()) {
+    await initOnboarding(allModules(), async () => {
+      await applyModuleVisibility();
+      await renderProfileScreen();
+      requestNotificationPermission();
+      renderToday();
+      renderReminders();
+      renderEscalationBanner();
+    });
+  } else {
+    await applyModuleVisibility();
+    await renderProfileScreen();
+    requestNotificationPermission();
+    renderToday();
+    renderReminders();
+    renderEscalationBanner();
+  }
 });
 setInterval(() => checkDueReminders(todayKey), 20000);
 setInterval(renderEscalationBanner, 20000);
 checkDueReminders(todayKey);
 
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("service-worker.js", { scope: "/ControlBalance/app" }).catch(() => {});
-}
+// Service Worker jest rejestrowany w app/index.html z domyślnym scope'em.
+// Usunięto rejestrację tutaj, żeby uniknąć podwójnej rejestracji i błędnego
+// scope /ControlBalance/app na innych hostach niż GitHub Pages.
 
 // Otwarcie appki z linku zaproszenia (#chat=<kod>) → przełącz na widok czatu
 // i poproś o dołączenie, ale dopiero po ekranie zgody (jeśli jeszcze nie zaakceptowana).

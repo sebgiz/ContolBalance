@@ -170,8 +170,24 @@ a { color: var(--dusk); }
 
 .install-card p {
   font-size: 0.95rem;
-  flex: 1;
   margin-bottom: 16px;
+}
+
+.install-card ol {
+  flex: 1;
+  color: var(--muted);
+  font-size: 0.95rem;
+  padding-left: 18px;
+  margin: 0 0 16px 0;
+}
+
+.install-card ol li {
+  margin-bottom: 8px;
+}
+
+.install-card ol a {
+  color: var(--dusk);
+  font-weight: 600;
 }
 
 .qr-block {

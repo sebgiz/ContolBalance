@@ -6,7 +6,12 @@
   <title>ControlBalance — osobisty asystent balansu życia</title>
   <meta name="description" content="ControlBalance pomaga utrzymać balans między pracą a odpoczynkiem, dba o sen, ruch, dietę, finanse i relacje. Wszystkie dane pozostają na Twoim urządzeniu." />
   <meta name="theme-color" content="#1C2033" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ControlBalance" />
   <link rel="stylesheet" href="landing.css" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="app/apple-touch-icon.png" />
 </head>
 <body>
@@ -15,7 +20,7 @@
       <img src="app/apple-touch-icon.png" alt="ControlBalance" class="hero-logo" />
       <h1>ControlBalance</h1>
       <p class="tagline">Osobisty asystent, który pomaga Ci nie przesadzić ani z pracą, ani z odpoczynkiem.</p>
-      <a class="cta-primary" href="app/">Zainstaluj aplikację</a>
+      <a class="cta-primary" href="app/">Otwórz aplikację</a>
       <p class="meta">Darmowa. Bez reklam. Bez tworzenia konta.</p>
     </div>
   </header>
@@ -75,27 +80,42 @@
     </section>
 
     <section class="section install" id="install">
-      <h2>Zainstaluj na swoim urządzeniu</h2>
-      <p>Wybierz swoje urządzenie i postępuj zgodnie z krótką instrukcją.</p>
+      <h2>Jak zacząć?</h2>
+      <p>
+        ControlBalance to <strong>aplikacja internetowa</strong> (PWA). Nie pobierasz pliku.
+        Otwórz ją w przeglądarce i dodaj do ekranu głównego — wtedy działa jak zwykła aplikacja mobilna.
+      </p>
 
       <div class="install-options">
         <div class="install-card">
           <div class="device-icon">🤖</div>
-          <h3>Android</h3>
-          <p>Kliknij poniżej, a potem wybierz <strong>Dodaj do ekranu głównego</strong> w menu Chrome.</p>
-          <a class="cta-secondary" href="app/">Zainstaluj na Androidzie</a>
+          <h3>Android / Chrome</h3>
+          <ol>
+            <li>Otwórz <a href="app/">aplikację</a> w Chrome.</li>
+            <li>Kliknij <strong>⋯</strong> (menu) → <strong>Dodaj do ekranu głównego</strong>.</li>
+            <li>Gotowe — ikona pojawi się na pulpicie.</li>
+          </ol>
+          <a class="cta-secondary" href="app/">Otwórz na Androidzie</a>
         </div>
         <div class="install-card">
           <div class="device-icon">🍎</div>
-          <h3>iPhone / iPad</h3>
-          <p>Kliknij poniżej, otwórz w Safari, a następnie <strong>Udostępnij → Dodaj do ekranu głównego</strong>.</p>
-          <a class="cta-secondary" href="app/">Zainstaluj na iOS</a>
+          <h3>iPhone / iPad / Safari</h3>
+          <ol>
+            <li>Otwórz <a href="app/">aplikację</a> w Safari.</li>
+            <li>Kliknij <strong>Udostępnij</strong> → <strong>Dodaj do ekranu głównego</strong>.</li>
+            <li>Gotowe — ikona pojawi się na pulpicie.</li>
+          </ol>
+          <a class="cta-secondary" href="app/">Otwórz na iOS</a>
         </div>
         <div class="install-card">
           <div class="device-icon">💻</div>
           <h3>Komputer</h3>
-          <p>Kliknij poniżej, a potem w Chrome/Edge wybierz <strong>Zainstaluj ControlBalance</strong>.</p>
-          <a class="cta-secondary" href="app/">Zainstaluj na komputerze</a>
+          <ol>
+            <li>Otwórz <a href="app/">aplikację</a> w Chrome lub Edge.</li>
+            <li>Kliknij ikonę instalacji obok paska adresu lub <strong>⋯</strong> → <strong>Zainstaluj ControlBalance</strong>.</li>
+            <li>Gotowe — aplikacja otwiera się jako osobne okno.</li>
+          </ol>
+          <a class="cta-secondary" href="app/">Otwórz na komputerze</a>
         </div>
       </div>
 
