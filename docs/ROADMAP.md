@@ -53,7 +53,6 @@ Realizacja: **GOAL V2.0** (UX + onboarding + redesign) → **GOAL V2.1** (dokoń
     Actions kopiuje `app/` do `site/app/`).
   - Manifest PWA dla landing page (`site/manifest.json`) ze `start_url: ./app/`,
     żeby użytkownik dodający landing page do ekranu głównego trafiał do appki.
-  - QR kod prowadzi bezpośrednio do `/app/`.
 - Po zmianach: JS się ładuje, Service Worker aktywowany, manifest poprawny,
   wymagane ikony obecne.
 - Porządek w repo: `app/` jest jedynym źródłem prawdy dla aplikacji.
@@ -62,6 +61,23 @@ Realizacja: **GOAL V2.0** (UX + onboarding + redesign) → **GOAL V2.1** (dokoń
   wskazują teraz na `app/` jako katalog serwowany lokalnie.
 - Ostateczną weryfikację promptu instalacji wykonuje właściciel na telefonie
   po deployu (wymaga HTTPS + przeglądarki mobilnej).
+
+### V2.0.5 — Landing page i QR jasno prowadzą do instalacji
+- **Problem odkryty w testach (2026-12-23):** użytkownik wchodzący ze strony
+  głównej widział tylko „Otwórz aplikację”, po czym trafiał do `/app/` w
+  przeglądarce bez wyraźnego CTA instalacji. QR prowadził do landing page
+  zamiast bezpośrednio do aplikacji.
+- Rozwiązanie:
+  - Główny CTA na landing page: „Zainstaluj / otwórz aplikację”.
+  - Nagłówek wyjaśnia, że to PWA do dodania do ekranu głównego.
+  - Sekcja instalacji przemianowana na „Jak zainstalować?” i opisuje instalację,
+    nie tylko otwarcie strony.
+  - Przyciski per platforma nazywają się „Zainstaluj na …”.
+  - QR kod wygenerowany na nowo i prowadzi bezpośrednio do `/app/`.
+  - Wewnątrz `/app/` widoczny banner instalacji na ekranie „Dziś” z przyciskiem
+    wywołującym systemowy prompt (Android/Chrome) lub instrukcją (iOS/Safari).
+  - Wykrywanie WebView skanera QR — jeśli QR otworzy się w wbudowanej
+    przeglądarce, użytkownik widzi komunikat „Otwórz w Chrome/Safari”.
 
 ---
 
@@ -103,6 +119,7 @@ zarchiwizowana w `docs/ROADMAP_HISTORY.md`.
 | 2026-12-22 | V2.0.1 + V2.0.2 | Landing page wyjaśnia PWA + onboarding wizard z profilem, celami i modułami |
 | 2026-12-22 | V2.0.3 | Redesign ekranu Dziś: hero card, quick actions bar, today cards |
 | 2026-12-23 | V2.0.4 | Naprawa PWA: rejestracja Service Workera, manifest landing page, QR do /app/ |
+| 2026-12-23 | V2.0.5 | Landing page i QR jasno prowadzą do instalacji PWA; banner wewnątrz app |
 
 ---
 
