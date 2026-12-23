@@ -158,6 +158,18 @@
 
     <!-- DZIŚ -->
     <section class="view active" id="view-today">
+      <div id="pwa-install-banner" class="pwa-install-banner" hidden>
+        <div class="pwa-install-text">
+          <strong>Zainstaluj ControlBalance</strong>
+          <span class="pwa-install-sub">Dodaj do ekranu głównego, aby otwierać jednym kliknięciem.</span>
+        </div>
+        <button id="btn-install-pwa-banner" type="button" class="primary">Zainstaluj</button>
+        <button id="btn-dismiss-pwa-banner" type="button" class="ghost-small" aria-label="Zamknij">✕</button>
+      </div>
+      <div id="pwa-install-instructions" class="pwa-install-banner info" hidden>
+        <span id="pwa-install-instructions-text"></span>
+      </div>
+
       <div class="today-hero">
         <div class="today-hero-main">
           <div class="today-hero-greeting">Twój dzień</div>

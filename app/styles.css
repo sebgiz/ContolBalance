@@ -19,7 +19,46 @@
   --shadow: 0 10px 30px rgba(28, 32, 51, 0.08);
   --radius: 14px;
 
-  /* ---- System typograficzny (2026-10-22, RESEARCH_NOTES §13) ----
+  /* ---- Banner instalacji PWA ---- */
+.pwa-install-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 16px 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.pwa-install-banner.info {
+  background: #FDF8E8;
+  border-color: #F0D89A;
+  color: #5A4A2A;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-lh);
+}
+.pwa-install-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.pwa-install-text strong {
+  font-size: var(--text-body);
+  line-height: var(--text-body-lh);
+  color: var(--ink);
+}
+.pwa-install-sub {
+  font-size: var(--text-small);
+  line-height: var(--text-small-lh);
+  color: var(--muted);
+}
+#btn-install-pwa-banner {
+  white-space: nowrap;
+}
+
+/* ---- System typograficzny (2026-10-22, RESEARCH_NOTES §13) ----
      Nazwane role zamiast ~19 dowolnych rozmiarów px rozrzuconych po
      pliku — wzorem oficjalnej, nazwanej skali Apple HIG (Large Title/
      Title/Body/Caption...). Każda rola = font-size + line-height,
