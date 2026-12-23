@@ -41,16 +41,27 @@ Realizacja: **GOAL V2.0** (UX + onboarding + redesign) → **GOAL V2.1** (dokoń
 
 ### V2.0.4 — Naprawa PWA: instalacja + offline
 - **Problem odkryty przy testach QR (2026-12-23):** aplikacja wyglądała jak demo
-  serwowane z GitHub Pages, ponieważ Service Worker nie był rejestrowany w
-  `app/index.html`. Bez rejestracji SW przeglądarka nie oferuje „Dodaj do ekranu
-  głównego”, a aplikacja nie działa offline.
-- Rejestracja `service-worker.js` w `app/index.html`.
-- Manifest PWA dla landing page (`site/manifest.json`) ze `start_url: ./app/`,
-  żeby użytkownik dodający landing page do ekranu głównego trafiał do appki.
-- QR kod prowadzi bezpośrednio do `/app/` (nie do landing page).
-- Po zmianach: Service Worker aktywowany, manifest poprawny, wymagane ikony 192px
-  i 512px obecne. Ostateczna weryfikacja promptu instalacji wymaga HTTPS +
-  przeglądarki mobilnej (lokalnie Chrome nie pokazuje promptu bez HTTPS).
+  serwowane z GitHub Pages. Główne przyczyny:
+  1. `site/app/index.html` (wersja produkcyjna) rozjechała się z `app/index.html`
+     — miała błędne ścieżki (`app/src/app.js` zamiast `src/app.js`), więc JS się
+     nie ładował i przyciski nie działały.
+  2. Service Worker nie był rejestrowany w `app/index.html` — brak instalacji PWA
+     i offline.
+- Rozwiązanie:
+  - Rejestracja `service-worker.js` w `app/index.html`.
+  - Synchronizacja `site/app/` z `app/` przy każdym deployu (workflow GitHub
+    Actions kopiuje `app/` do `site/app/`).
+  - Manifest PWA dla landing page (`site/manifest.json`) ze `start_url: ./app/`,
+    żeby użytkownik dodający landing page do ekranu głównego trafiał do appki.
+  - QR kod prowadzi bezpośrednio do `/app/`.
+- Po zmianach: JS się ładuje, Service Worker aktywowany, manifest poprawny,
+  wymagane ikony obecne.
+- Porządek w repo: `app/` jest jedynym źródłem prawdy dla aplikacji.
+  `site/app/` został usunięty z repozytorium i jest generowany automatycznie
+  przez workflow deploy. `start_app.sh` oraz `docs/RUNNING_LOCALLY.md`
+  wskazują teraz na `app/` jako katalog serwowany lokalnie.
+- Ostateczną weryfikację promptu instalacji wykonuje właściciel na telefonie
+  po deployu (wymaga HTTPS + przeglądarki mobilnej).
 
 ---
 

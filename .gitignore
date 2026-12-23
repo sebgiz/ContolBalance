@@ -1,3 +1,6 @@
 node_modules/
 .vitest-cache/
 .vite/
+# site/app/ jest generowany automatycznie przez workflow deploy z app/.
+# Nie edytuj ręcznie — zmiany zostaną nadpisane.
+site/app/

@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="onboarding.css" />
   <script>
     // Ustaw zapisany motyw PRZED pierwszym malowaniem strony — zapobiega
     // mignięciu złego motywu (feedback właściciela 2026-10-21, G4).
@@ -76,10 +77,13 @@
 
       <div class="field-label" style="margin-top:14px">Aplikacja</div>
       <div id="pwa-install-row" class="inline-form" hidden>
-        <button type="button" id="btn-install-pwa" class="ghost-small" style="flex:1">Zainstaluj ControlBalance</button>
+        <button type="button" id="btn-install-pwa" class="primary" style="flex:1">Zainstaluj ControlBalance</button>
       </div>
       <div id="pwa-install-hint" class="meta" style="margin-bottom:8px;display:none">
-        Chrome (Android/Windows) i Safari (iOS → Udostępnij → Dodaj do ekranu głównego) pozwalają zainstalować tę stronę jako aplikację.
+        Ta strona może działać jako aplikacja na telefonie lub komputerze.<br>
+        <strong>Android/Chrome:</strong> menu przeglądarki → Dodaj do ekranu głównego.<br>
+        <strong>iPhone/iPad:</strong> Udostępnij → Dodaj do ekranu głównego.<br>
+        <strong>Komputer:</strong> ikona instalacji obok paska adresu.
       </div>
 
       <div class="field-label" style="margin-top:14px">Dane</div>
@@ -154,55 +158,81 @@
 
     <!-- DZIŚ -->
     <section class="view active" id="view-today">
-      <div class="timeline-card">
+      <div class="today-hero">
+        <div class="today-hero-main">
+          <div class="today-hero-greeting">Twój dzień</div>
+          <div class="today-hero-date" id="today-hero-date"></div>
+          <div class="today-hero-balance" id="today-hero-balance">Ładuję bilans…</div>
+        </div>
+        <div class="today-hero-avatar" id="today-hero-avatar">?</div>
+      </div>
+
+      <div class="quick-actions-bar">
+        <button id="btn-sleep-toggle" class="quick-action sleep">
+          <span class="qa-icon">🌙</span>
+          <span class="qa-label" id="qa-sleep-label">Sen</span>
+        </button>
+        <button id="btn-work-toggle" class="quick-action work">
+          <span class="qa-icon">💼</span>
+          <span class="qa-label" id="qa-work-label">Praca</span>
+        </button>
+        <button id="btn-add-meal" class="quick-action meal">
+          <span class="qa-icon">🍽</span>
+          <span class="qa-label">Posiłek</span>
+        </button>
+        <button id="btn-add-expense" class="quick-action budget" data-view="view-budget">
+          <span class="qa-icon">💰</span>
+          <span class="qa-label">Wydatek</span>
+        </button>
+      </div>
+
+      <div class="today-card stats-card">
+        <div class="today-card-header">
+          <span>Bilans dziś</span>
+        </div>
+        <div class="stat-row" id="balance-hero">
+          <div class="stat-tile" data-module="sleep">
+            <div class="value" id="stat-sleep">—</div>
+            <div class="label">sen</div>
+            <div class="sub" id="stat-sleep-sub">cel 7-9h</div>
+          </div>
+          <div class="stat-tile" data-module="activity">
+            <div class="value" id="stat-activity">—</div>
+            <div class="label">aktywność</div>
+            <div class="sub" id="stat-activity-sub">cel ~30 min</div>
+          </div>
+          <div class="stat-tile" data-module="work">
+            <div class="value" id="stat-work">—</div>
+            <div class="label">praca</div>
+          </div>
+          <div class="stat-tile">
+            <div class="value" id="stat-meals">—</div>
+            <div class="label">posiłki</div>
+            <div class="sub" id="stat-meals-sub">&nbsp;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="today-card timeline-card">
+        <div class="today-card-header">
+          <span>Oś czasu</span>
+          <span class="meta" id="today-timeline-meta">teraz</span>
+        </div>
         <div id="day-timeline"></div>
         <div class="now-next" id="now-next-panel">
           <div id="now-next-content"></div>
         </div>
       </div>
 
-      <div class="block-title" style="margin-top:0">Bilans dziś</div>
-      <div class="stat-row" id="balance-hero">
-        <div class="stat-tile" data-module="sleep">
-          <div class="value" id="stat-sleep">—</div>
-          <div class="label">sen</div>
-          <div class="sub" id="stat-sleep-sub">cel 7-9h</div>
+      <div class="today-card">
+        <div class="today-card-header">
+          <span>Zaplanowane na dziś</span>
         </div>
-        <div class="stat-tile" data-module="activity">
-          <div class="value" id="stat-activity">—</div>
-          <div class="label">aktywność</div>
-          <div class="sub" id="stat-activity-sub">cel ~30 min</div>
-        </div>
-        <div class="stat-tile" data-module="work">
-          <div class="value" id="stat-work">—</div>
-          <div class="label">praca</div>
-        </div>
-        <div class="stat-tile">
-          <div class="value" id="stat-meals">—</div>
-          <div class="label">posiłki</div>
-          <div class="sub" id="stat-meals-sub">&nbsp;</div>
-        </div>
+        <div class="list" id="today-schedule-list"></div>
       </div>
 
-      <div class="block-title">Zaplanowane na dziś</div>
-      <div class="list" id="today-schedule-list"></div>
-
       <details class="quick-actions">
-        <summary>Szybkie akcje (sen / praca / aktywność / posiłek)</summary>
-
-        <div data-module="sleep">
-          <div class="block-title">Sen</div>
-          <div class="action-row">
-            <button id="btn-sleep-toggle" class="primary">Rozpocznij sen</button>
-          </div>
-        </div>
-
-        <div data-module="work">
-          <div class="block-title">Praca</div>
-          <div class="action-row">
-            <button id="btn-work-toggle" class="primary">Rozpocznij pracę</button>
-          </div>
-        </div>
+        <summary>Szybkie akcje (aktywność / szczegóły)</summary>
 
         <div data-module="activity">
           <div class="block-title">Aktywność</div>
@@ -215,11 +245,6 @@
           <div class="inline-form">
             <input id="activity-custom-label" type="text" placeholder="lub wpisz własną nazwę (opcjonalnie)…" />
           </div>
-        </div>
-
-        <div class="block-title">Posiłek</div>
-        <div class="action-row">
-          <button id="btn-add-meal" class="accent">Odnotuj posiłek teraz</button>
         </div>
       </details>
 

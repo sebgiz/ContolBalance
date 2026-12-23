@@ -15,6 +15,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Sync app into site/app
+        run: |
+          rm -rf site/app
+          cp -r app site/app
+
       - name: Deploy site to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:

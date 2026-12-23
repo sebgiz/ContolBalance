@@ -14,6 +14,9 @@
   --alert: #C1554A;
   --track: #E7E3D8;
   --border: #E2DED3;
+  --accent: var(--dusk);
+  --hairline: var(--border);
+  --shadow: 0 10px 30px rgba(28, 32, 51, 0.08);
   --radius: 14px;
 
   /* ---- System typograficzny (2026-10-22, RESEARCH_NOTES §13) ----
@@ -1143,3 +1146,131 @@ nav.bottom-nav button.active {
   --border: #2E3046;
 }
 :root[data-theme="dark"] .risk-note { background: #2E1E1C; }
+
+/* ---- V2.0 redesign: ekran "Dziś" ---- */
+
+.today-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.today-hero-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.today-hero-greeting {
+  font-size: var(--text-caption);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.today-hero-date {
+  font-size: var(--text-title);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: var(--text-title-lh);
+}
+
+.today-hero-balance {
+  font-size: var(--text-body);
+  color: var(--muted);
+  line-height: var(--text-body-lh);
+}
+
+.today-hero-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--dusk);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: var(--text-title);
+  flex-shrink: 0;
+}
+
+.quick-actions-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.quick-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.quick-action .qa-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.quick-action .qa-label {
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.quick-action.running {
+  background: var(--alert);
+  color: #fff;
+  border-color: var(--alert);
+}
+
+.today-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.today-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: var(--text-callout);
+  font-weight: 700;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.today-card .stat-row {
+  margin: 0;
+}
+
+.today-card.timeline-card #day-timeline {
+  margin-bottom: 12px;
+}
+
+@media (max-width: 380px) {
+  .quick-actions-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
